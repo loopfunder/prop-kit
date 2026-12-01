@@ -1,0 +1,31 @@
+{
+  "id": "k032",
+  "title": "Mallet and Spade Tool Exchange",
+  "attachment": { "name": "sign-mount", "position": [120, 229, 4] },
+  "primitives": [
+    { "shape": "box", "size": [282, 8, 160], "position": [-12, 0, 24], "color": "#909b91" },
+    { "shape": "box", "size": [120, 36, 70], "position": [-82, 8, 62], "color": "#263b3b" },
+    { "shape": "box", "size": [134, 8, 88], "position": [-82, 44, 56], "color": "#45675a" },
+    { "shape": "box", "size": [12, 46, 88], "position": [-143, 52, 56], "color": "#317d79" },
+    { "shape": "box", "size": [12, 46, 88], "position": [-21, 52, 56], "color": "#317d79" },
+    { "shape": "box", "size": [110, 46, 12], "position": [-82, 52, 18], "color": "#263b3b" },
+    { "shape": "box", "size": [110, 22, 12], "position": [-82, 52, 94], "color": "#317d79" },
+    { "shape": "box", "size": [110, 5, 12], "position": [-82, 74, 95], "color": "#dca44e" },
+    { "shape": "box", "size": [134, 10, 48], "position": [-82, 98, 36], "color": "#45675a" },
+    { "shape": "box", "size": [26, 105, 44], "position": [-90, 8, -29], "color": "#263b3b" },
+    { "shape": "box", "size": [42, 105, 44], "position": [87, 8, -29], "color": "#263b3b" },
+    { "shape": "box", "size": [236, 11, 68], "position": [-18, 113, -26], "color": "#e6d2aa" },
+    { "shape": "box", "size": [190, 74, 10], "position": [-28, 124, -51], "color": "#45675a" },
+    { "shape": "box", "size": [198, 9, 14], "position": [-28, 198, -51], "color": "#317d79" },
+    { "shape": "box", "size": [14, 27, 14], "position": [-61, 124, -30], "color": "#b96546" },
+    { "shape": "box", "size": [5, 35, 6], "position": [-61, 151, -30], "color": "#e6d2aa" },
+    { "shape": "box", "size": [9, 8, 4], "position": [-61, 186, -30], "color": "#dca44e" },
+    { "shape": "box", "size": [29, 25, 12], "position": [-1, 124, -30], "color": "#317d79" },
+    { "shape": "box", "size": [8, 40, 7], "position": [-1, 149, -30], "color": "#e6d2aa" },
+    { "shape": "box", "size": [24, 8, 11], "position": [-1, 189, -30], "color": "#dca44e" },
+    { "shape": "box", "size": [11, 46, 11], "position": [49, 124, -30], "color": "#b96546" },
+    { "shape": "box", "size": [34, 13, 17], "position": [49, 170, -30], "color": "#725362" },
+    { "shape": "box", "size": [15, 205, 20], "position": [120, 8, 4], "color": "#263b3b" },
+    { "shape": "box", "size": [32, 16, 30], "position": [120, 213, 4], "color": "#dca44e" }
+  ]
+}
