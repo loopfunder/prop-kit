@@ -1,0 +1,31 @@
+{
+  "id": "k025",
+  "title": "Eavesdrop Rain Shelter",
+  "attachment": { "name": "sign-mount", "position": [-99, 187, 32] },
+  "primitives": [
+    { "shape": "box", "size": [28, 10, 30], "position": [-61, 0, -108], "color": "#909b91" },
+    { "shape": "box", "size": [28, 10, 30], "position": [145, 0, -108], "color": "#909b91" },
+    { "shape": "box", "size": [28, 10, 30], "position": [-61, 0, 61], "color": "#909b91" },
+    { "shape": "box", "size": [28, 10, 30], "position": [145, 0, 61], "color": "#909b91" },
+    { "shape": "box", "size": [13, 208, 13], "position": [-61, 10, -108], "color": "#45675a" },
+    { "shape": "box", "size": [13, 208, 13], "position": [145, 10, -108], "color": "#45675a" },
+    { "shape": "box", "size": [13, 208, 13], "position": [-61, 10, 61], "color": "#45675a" },
+    { "shape": "box", "size": [13, 208, 13], "position": [145, 10, 61], "color": "#45675a" },
+    { "shape": "box", "size": [248, 12, 206], "position": [42, 218, -20], "color": "#e6d2aa" },
+    { "shape": "prism", "size": [188, 29, 232], "position": [42, 230, -20], "rotation_y": 90, "color": "#317d79" },
+    { "shape": "box", "size": [240, 8, 8], "position": [42, 230, 78], "color": "#263b3b" },
+    { "shape": "box", "size": [20, 5, 24], "position": [116, 238, 84], "color": "#b96546" },
+    { "shape": "box", "size": [20, 54, 20], "position": [-25, 0, -82], "color": "#263b3b" },
+    { "shape": "box", "size": [20, 54, 20], "position": [105, 0, -82], "color": "#263b3b" },
+    { "shape": "box", "size": [158, 10, 16], "position": [41, 54, -82], "color": "#263b3b" },
+    { "shape": "box", "size": [42, 104, 8], "position": [-14, 64, -82], "color": "#317d79" },
+    { "shape": "box", "size": [47, 112, 10], "position": [40, 64, -82], "color": "#725362" },
+    { "shape": "box", "size": [43, 90, 8], "position": [95, 64, -82], "color": "#317d79" },
+    { "shape": "box", "size": [21, 37, 41], "position": [-21, 0, -36], "color": "#909b91" },
+    { "shape": "box", "size": [21, 37, 41], "position": [92, 0, -36], "color": "#909b91" },
+    { "shape": "box", "size": [147, 9, 41], "position": [37, 37, -36], "color": "#e6d2aa" },
+    { "shape": "box", "size": [30, 14, 35], "position": [-99, 0, 32], "color": "#909b91" },
+    { "shape": "box", "size": [13, 163, 13], "position": [-99, 14, 32], "color": "#263b3b" },
+    { "shape": "box", "size": [28, 10, 28], "position": [-99, 177, 32], "color": "#dca44e" }
+  ]
+}
