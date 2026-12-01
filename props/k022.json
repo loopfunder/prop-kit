@@ -1,0 +1,21 @@
+{
+  "id": "k022",
+  "title": "Blue Hour Record Bin",
+  "attachment": { "name": "display-mount", "position": [97, 130, -18] },
+  "primitives": [
+    { "shape": "box", "size": [24, 18, 70], "position": [-92, 0, -4], "color": "#909b91" },
+    { "shape": "box", "size": [28, 18, 64], "position": [51, 0, -4], "color": "#909b91" },
+    { "shape": "box", "size": [16, 46, 38], "position": [-92, 18, -4], "color": "#263b3b" },
+    { "shape": "box", "size": [16, 46, 38], "position": [51, 18, -4], "color": "#263b3b" },
+    { "shape": "box", "size": [244, 10, 68], "position": [-20, 64, -8], "color": "#317d79" },
+    { "shape": "box", "size": [226, 14, 8], "position": [-25, 74, 22], "color": "#317d79" },
+    { "shape": "box", "size": [226, 19, 8], "position": [-25, 74, -37], "color": "#45675a" },
+    { "shape": "box", "size": [14, 22, 46], "position": [-129, 74, -8], "color": "#45675a" },
+    { "shape": "box", "size": [20, 46, 26], "position": [97, 74, -18], "color": "#263b3b" },
+    { "shape": "box", "size": [36, 10, 34], "position": [97, 120, -18], "color": "#dca44e" },
+    { "shape": "box", "size": [34, 32, 5], "position": [-103, 74, -18], "color": "#e6d2aa" },
+    { "shape": "box", "size": [32, 41, 5], "position": [-56, 74, -8], "color": "#725362" },
+    { "shape": "box", "size": [35, 36, 6], "position": [-10, 74, -21], "color": "#b96546" },
+    { "shape": "box", "size": [31, 44, 5], "position": [39, 74, -5], "color": "#dca44e" }
+  ]
+}
