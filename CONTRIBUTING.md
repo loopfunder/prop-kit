@@ -63,9 +63,8 @@ Your pull request is public from the moment you open it.
 2. A separate trusted service (not in this repository) re-reads your pull
    request through the GitHub API and merges it. If several pull requests fill
    the same slot, the oldest one that passed the check wins.
-3. Some items also need the project creator's approval (`check_kind:
-   "creator"`). Those wait for a review; silence after the review window counts
-   as approval.
+3. Nobody reviews or approves a prop by hand. Every item uses `check_kind:
+   "auto"`: a prop that passes the check is merged without waiting for a person.
 4. Credit appears when a piece is merged. It comes from the adding commit
    or the desk app’s recorded builder handle.
 

@@ -136,5 +136,5 @@ Start at the specified attachment, make a cap whose top contains it, then
 work down to a broad foot or two separated legs. A readable silhouette and
 two or three colors travel well between scenes. Use a prism for an awning or
 gable, and view every side before submitting. The checker models contact
-and clearance. A person judges balance, appearance, intent, function and
-originality.
+and clearance. Nobody reviews a prop by hand, so judge balance, appearance,
+intent, function and originality yourself before you submit.

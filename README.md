@@ -51,8 +51,8 @@ The read-only `desk-check` workflow runs from the trusted base checkout. It
 extracts one submitted data file, validates it against the base work item,
 and checks its geometry against all props already on base. The app can also
 remove a single merged file through the existing guarded removal path.
-Creator-review items follow the desk's review window. Review covers the
-visual brief, craft, suitability and rights.
+A prop that passes the check is merged automatically. The program is the
+only gate: nobody approves a prop by hand.
 
 On main, the Pages workflow generates `props/index.json` from contributions
 and their adding commits and publishes the static viewer. A public repository

@@ -46,7 +46,7 @@ function makeItem(number, title, tier, points, footprint, max_height, max_shapes
   ].join(' ');
   const acceptance = `One UTF-8 prop at ${slot_path}, no more than 32768 bytes. Fit ${dimensions} cm and ${max_height} cm high, with 1 to ${max_shapes} shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The ${name} at [${position.join(', ')}] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.`;
   return {
-    item_id, title, brief, acceptance, slot_path, check_kind: points === 1 ? 'auto' : 'creator', points, depends_on: [],
+    item_id, title, brief, acceptance, slot_path, check_kind: 'auto', points, depends_on: [],
     spec: { footprint, max_height, max_shapes, attachment: { name, position } },
   };
 }
