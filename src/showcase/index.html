@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8ee">
+  <meta name="description" content="Inspect and download Saffron Yard, an original modular citrus stall built in Blender for the Prop Kit showcase.">
+  <title>Saffron Yard · Prop Kit</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js"}}</script>
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inspection">Skip to 3D inspector</a>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="../../"><img src="../mark.svg" alt="" width="31" height="31">Prop Kit</a>
+      <span class="archive">Scenery showcase</span>
+      <a class="desk" href="https://loopfunder.com/help-build/prop-kit">Public desk <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow"><span></span> Modular scenery</p>
+          <h1 id="title">Saffron <i>Yard</i></h1>
+          <p class="lede">A citrus seller’s stall, built piece by piece in timber, canvas and twisted rope.</p>
+          <div class="actions">
+            <a class="primary" href="#inspection">Inspect in 3D <span aria-hidden="true">↓</span></a>
+            <a class="download" href="saffron-yard.glb" download>Download GLB <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <figure class="plate">
+          <img src="hero.webp" width="1500" height="1060" alt="Saffron-striped canopy shading a timber market stall with trays of citrus, stacked crates and pottery." fetchpriority="high">
+          <figcaption><span>Assembled stall</span><span>Blender render</span></figcaption>
+        </figure>
+      </section>
+      <dl class="factstrip">
+        <div><dt>Footprint</dt><dd>4.34 × 2.07 m</dd></div>
+        <div><dt>Construction</dt><dd>17 removable modules</dd></div>
+        <div><dt>Finishes</dt><dd>34 PBR materials</dd></div>
+        <div><dt>Origin</dt><dd>Original curated study</dd></div>
+      </dl>
+      <section id="inspection" aria-labelledby="inspect-title">
+        <div class="heading"><div><p class="eyebrow"><span></span> Model inspection</p><h2 id="inspect-title">At the <i>workbench</i></h2></div>
+          <div class="presets" aria-label="Camera views">
+            <button disabled data-view="overview" aria-pressed="true">Full kit</button>
+            <button disabled data-view="joinery" aria-pressed="false">Eave joint</button>
+            <button disabled data-view="produce" aria-pressed="false">Citrus trays</button>
+            <button disabled data-view="fit" aria-pressed="false">Tray fit</button>
+          </div>
+        </div>
+        <div class="stage">
+          <img id="poster" src="hero.webp" alt="">
+          <canvas id="canvas" tabindex="0" aria-label="Interactive Saffron Yard model. Arrow keys orbit, plus and minus zoom, Home resets." hidden></canvas>
+          <div class="zoom" aria-label="Camera zoom">
+            <button disabled data-zoom="in" aria-label="Zoom in">+</button>
+            <button disabled data-zoom="out" aria-label="Zoom out">−</button>
+          </div>
+        </div>
+        <div class="caption"><span role="status" id="status">3D preview requires JavaScript and WebGL.</span><span class="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
+      </section>
+      <section class="files" aria-labelledby="files-title">
+        <div><p class="eyebrow"><span></span> Kit files</p><h2 id="files-title">Build with <i>the kit</i></h2>
+          <p>The stall stands 3.03 m tall. Lift any of the three 840 × 540 mm citrus trays from its seat and fit it into another bay. The Blender scripts rebuild the complete scene.</p>
+          <p class="origin">Created for the Prop Kit showcase. Desk contributions have a separate acceptance process.</p>
+        </div>
+        <div class="file-list">
+          <a href="saffron-yard.glb" download><span>Market stall model<small>Binary glTF scene · CC BY 4.0</small></span><b>GLB ↓</b></a>
+          <a href="saffron-yard-source.zip" download><span>Blender source<small>Build scripts, assembly notes and licences</small></span><b>ZIP ↓</b></a>
+        </div>
+      </section>
+    </main>
+    <footer><a class="brand" href="../../"><img src="../mark.svg" alt="" width="23" height="23">Prop Kit</a><a href="../../">Return to the project <span aria-hidden="true">↗</span></a></footer>
+  </div>
+</body>
+</html>
