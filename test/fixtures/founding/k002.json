@@ -1,0 +1,23 @@
+{
+  "id": "k002",
+  "title": "Marigold stall",
+  "attachment": { "name": "sign-mount", "position": [100, 158, 38] },
+  "primitives": [
+    { "shape": "box", "size": [289, 7, 145], "position": [-9, 0, 1], "color": "#909b91" },
+    { "shape": "box", "size": [14, 147, 14], "position": [-132, 7, -43], "color": "#45675a" },
+    { "shape": "box", "size": [14, 147, 14], "position": [114, 7, -43], "color": "#45675a" },
+    { "shape": "box", "size": [14, 147, 14], "position": [-132, 7, 57], "color": "#45675a" },
+    { "shape": "box", "size": [22, 136, 22], "position": [100, 7, 38], "color": "#45675a" },
+    { "shape": "box", "size": [34, 15, 26], "position": [100, 143, 38], "color": "#dca44e" },
+    { "shape": "box", "size": [269, 12, 26], "position": [-9, 154, -43], "color": "#263b3b" },
+    { "shape": "prism", "size": [84, 36, 287], "position": [-9, 166, -39], "rotation_y": 90, "color": "#b96546" },
+    { "shape": "box", "size": [12, 72, 43], "position": [-99, 7, 26], "color": "#263b3b" },
+    { "shape": "box", "size": [12, 72, 43], "position": [62, 7, 26], "color": "#263b3b" },
+    { "shape": "box", "size": [195, 9, 52], "position": [-18, 79, 26], "color": "#e6d2aa" },
+    { "shape": "box", "size": [33, 14, 31], "position": [-82, 88, 25], "color": "#dca44e" },
+    { "shape": "box", "size": [39, 18, 30], "position": [-15, 88, 25], "color": "#dca44e" },
+    { "shape": "box", "size": [35, 11, 28], "position": [53, 88, 25], "color": "#b96546" },
+    { "shape": "box", "size": [29, 6, 26], "position": [-82, 102, 25], "color": "#e6d2aa" },
+    { "shape": "box", "size": [35, 6, 26], "position": [-15, 106, 25], "color": "#e6d2aa" }
+  ]
+}

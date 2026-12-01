@@ -1,0 +1,56 @@
+{
+  "id": "k004",
+  "title": "Kiln Lane marker",
+  "attachment": {
+    "name": "top-mount",
+    "position": [
+      0,
+      64,
+      0
+    ]
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        52,
+        8,
+        40
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "color": "#909b91"
+    },
+    {
+      "shape": "box",
+      "size": [
+        21,
+        50,
+        18
+      ],
+      "position": [
+        0,
+        8,
+        0
+      ],
+      "color": "#317d79"
+    },
+    {
+      "shape": "box",
+      "size": [
+        27,
+        6,
+        24
+      ],
+      "position": [
+        0,
+        58,
+        0
+      ],
+      "color": "#e6d2aa"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { authorLine, modelFrame, prismPositions, propToModel, registryEntries, streetPositions } from './geometry.js';
 import { drawing } from './drawing.js';
 
+import { renderSlots, showConstruction, thumbnail, tiers } from './catalogue.js';
+
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
 const viewport = byId('viewport');
@@ -30,6 +32,7 @@ let frame;
 let baseDistance;
 let models = [];
 let entries = [];
+let openSlots = [];
 let pendingSelection = false;
 const shelfLinks = new Map();
 const preference = matchMedia('(prefers-color-scheme: dark)');
@@ -276,6 +279,7 @@ function show() {
   metadata.hidden = !hasSelection;
   if (model) {
     byId('credit').textContent = authorLine(model.author);
+    showConstruction(byId('construction'), model);
     byId('stats').textContent = itemStats(model);
     byId('mount').textContent = `Mount ${model.attachment.name} at [${model.attachment.position.join(', ')}] cm`;
     byId('download').href = model.file;
@@ -309,19 +313,21 @@ function show() {
 function buildShelf() {
   shelf.setAttribute('aria-busy', 'false');
   byId('shelf-note').textContent = models.length ? 'Select a study to see its construction.' : entries.length ? 'The catalogue could not be assembled.' : 'No pieces have landed yet. Choose an open slot to start the street.';
-  if (models.length) {
-    byId('inspect').href = `#${models[0].id}`;
+  const rank = model => tiers.includes(model.tier) ? tiers.indexOf(model.tier) : tiers.length;
+  const studies = [...models].sort((a, b) => rank(a) - rank(b));
+  if (studies.length) {
+    byId('inspect').href = `#${studies[0].id}`;
     byId('inspect').hidden = false;
   }
   byId('shelf-count').textContent = models.length < entries.length ? `${models.length} of ${entries.length} loaded` : `${models.length} ${models.length === 1 ? 'piece' : 'pieces'}`;
-  for (const model of models) {
+  for (const model of studies) {
     const li = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'shelf-item';
     link.href = `#${model.id}`;
     const swatch = document.createElement('span');
     swatch.className = 'swatch';
-    swatch.append(drawing(model.meshes));
+    swatch.append(thumbnail('thumbs/' + model.id + '.svg', ''));
     swatch.setAttribute('aria-hidden', 'true');
     const text = document.createElement('span');
     text.className = 'item-text';
@@ -333,7 +339,7 @@ function buildShelf() {
     detail.textContent = authorLine(model.author);
     const serial = document.createElement('span');
     serial.className = 'serial';
-    serial.textContent = model.id.toUpperCase();
+    serial.textContent = [model.id.toUpperCase(), model.tier].filter(Boolean).join(' / ');
     const numbers = document.createElement('span');
     numbers.className = 'numbers';
     numbers.textContent = `${model.height} cm · ${model.shapes} shapes · ${model.triangles} tris`;
@@ -363,6 +369,11 @@ async function fetchJson(path) {
   return response.json();
 }
 
+function showSlots() {
+  renderSlots(byId('slot-list'), openSlots, byId('tier-filter').value, byId('slot-count'));
+}
+byId('tier-filter').addEventListener('change', showSlots);
+
 async function start() {
   try {
     const index = await fetchJson('props/index.json');
@@ -371,6 +382,9 @@ async function start() {
     if (index.props.length && !entries.length) throw new Error('Unreadable prop list');
     const files = await Promise.allSettled(entries.map(async entry => propToModel(await fetchJson(entry.file), entry)));
     models = files.flatMap(file => file.status === 'fulfilled' && file.value ? [file.value] : []);
+    openSlots = Array.isArray(index.openSlots) ? index.openSlots : [];
+    showSlots();
+    byId('commission-list').hidden = false;
     buildShelf();
     pendingSelection = models.some(model => location.hash === `#${model.id}`);
     show();

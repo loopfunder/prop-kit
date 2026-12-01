@@ -1,8 +1,8 @@
 {
   "item_id": "k003",
   "title": "Parcel stack",
-  "brief": "Founding prop. Build one original parcel stack for the street shelf. Fit it within 400 by 400 cm, centred on x = z = 0, and 180 cm high. Use at most 18 palette shapes. Put the upward-facing parcel-mount at [31, 108, -18] cm, strictly inside an exposed box top. Start there and work down to the ground. Start with a foot and upright. Give the cap a contrasting colour and leave its top clear. Read docs/FORMAT.md. Add only props/k003.json, run node tools/desk-check/local.mjs props/k003.json, and title the pull request k003.",
-  "acceptance": "One UTF-8 prop at props/k003.json, no more than 32768 bytes. Fit 400 by 400 cm and 180 cm high, with 1 to 18 shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The parcel-mount at [31, 108, -18] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.",
+  "brief": "Stack lidded parcels to two different heights on a pallet with runners. The smaller pile leaves the taller parcel and its upward mount visible from the loading lane. This is a standard shelf slot. Fit the 400 × 400 cm plot and stay within 180 cm of the ground. Reach at least 100 cm across the substantial assembly, along x or z. Use 10+ substantial parts in 6+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 18 shapes. Set part bottoms on 4+ levels ≥6 cm apart and centres at 3+ positions ≥12 cm apart along x or z. Use at least 4 palette colours on substantial parts. Leave an exposed box top for the parcel-mount at [31, 108, -18] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 22% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Read docs/QUALITY.md and docs/FORMAT.md. Add only props/k003.json and title the pull request k003.",
+  "acceptance": "Submit one UTF-8 JSON file of at most 32768 bytes at props/k003.json. The standard check requires the following. Fit the 400 × 400 cm plot and stay within 180 cm of the ground. Reach at least 100 cm across the substantial assembly, along x or z. Use 10+ substantial parts in 6+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 18 shapes. Set part bottoms on 4+ levels ≥6 cm apart and centres at 3+ positions ≥12 cm apart along x or z. Use at least 4 palette colours on substantial parts. Leave an exposed box top for the parcel-mount at [31, 108, -18] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 22% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Exact geometry copies also fail. Run node tools/desk-check/local.mjs props/k003.json and look for ACCEPTED.",
   "slot_path": "props/k003.json",
   "check_kind": "auto",
   "points": 1,
@@ -21,6 +21,35 @@
         108,
         -18
       ]
+    },
+    "quality": {
+      "min_parts": 10,
+      "min_profiles": 6,
+      "min_levels": 4,
+      "min_offsets": 3,
+      "min_colors": 4,
+      "min_distance": 22,
+      "min_span": 100
     }
+  },
+  "detail": {
+    "summary": "Stack lidded parcels to two different heights on a pallet with runners. The smaller pile leaves the taller parcel and its upward mount visible from the loading lane.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 18,
+      "model": "standard",
+      "why": "Fit a working surface and its smaller fittings across several levels, then check their supports."
+    },
+    "preview": "thumbs/k003.svg",
+    "needs": [
+      "Fit the 400 × 400 cm plot and stay within 180 cm of the ground.",
+      "Reach at least 100 cm across the substantial assembly, along x or z.",
+      "Use 10+ substantial parts in 6+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 18 shapes.",
+      "Set part bottoms on 4+ levels ≥6 cm apart and centres at 3+ positions ≥12 cm apart along x or z.",
+      "Use at least 4 palette colours on substantial parts.",
+      "Leave an exposed box top for the parcel-mount at [31, 108, -18] cm.",
+      "Ground each part or support it on a box. Keep solid interiors apart.",
+      "Reach 22% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules."
+    ]
   }
 }

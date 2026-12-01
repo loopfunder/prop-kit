@@ -5,7 +5,7 @@ import { projectMeshes } from '../src/drawing.js';
 import { propToModel } from '../src/geometry.js';
 
 test('a shelf drawing uses the faces and paints of the real stall, including its roof', async () => {
-  const data = JSON.parse(await readFile(new URL('../props/k002.json', import.meta.url)));
+  const data = JSON.parse(await readFile(new URL('./fixtures/founding/k002.json', import.meta.url)));
   const model = propToModel(data, { id: data.id, shapes: data.primitives.length });
   const { faces, viewBox } = projectMeshes(model.meshes);
   assert.equal(viewBox.length, 4);

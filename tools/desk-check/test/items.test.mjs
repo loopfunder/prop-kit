@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isSafePath, ITEM_ID_RE } from '../lib/common.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec'].sort();
+const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec', 'detail'].sort();
 
 const project = loadProject(join(ROOT, 'desk', 'project.json'));
 const itemsDir = join(ROOT, 'desk', 'items');
@@ -32,6 +32,18 @@ for (const { file, item } of items) {
     assert.ok(typeof item.title === 'string' && item.title.length >= 1 && item.title.length <= 120);
     assert.ok(typeof item.brief === 'string' && item.brief.length >= 1 && item.brief.length <= 12000);
     assert.ok(typeof item.acceptance === 'string' && item.acceptance.length >= 1 && item.acceptance.length <= 8000);
+    const {detail} = item;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.ok(['starter', 'standard', 'showcase'].includes(detail.tier));
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length > 0 && detail.effort.why.length <= 200);
+    assert.equal(isSafePath(detail.preview), null);
+    assert.match(detail.preview, new RegExp('^thumbs/(slot-)?' + item.item_id + '\\.svg$'));
+    assert.ok(Array.isArray(detail.needs) && detail.needs.length >= 1 && detail.needs.length <= 8);
+    assert.ok(detail.needs.every(line => typeof line === 'string' && line.length > 0 && line.length <= 120 && !line.includes('\n')));
     assert.equal(isSafePath(item.slot_path), null);
     assert.ok(!item.slot_path.includes('\\'));
     const slot = matchSlot(project, item.slot_path);

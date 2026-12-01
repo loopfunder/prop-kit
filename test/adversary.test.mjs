@@ -216,7 +216,7 @@ test('the prop stage judges the exact bytes recorded by the addition gate', t =>
   const record = join(dir, 'gate.json');
   const existing = join(dir, 'props');
   mkdirSync(existing);
-  const source = readFileSync(join(ROOT, 'props/k001.json'));
+  const source = readFileSync(join(ROOT, 'test/fixtures/founding/k001.json'));
   const evidence = { bytes: source.length, sha256: createHash('sha256').update(source).digest('hex') };
   const header = { kind: 'add', item_id: 'k001', path: 'props/k001.json', file: 'submission.json' };
   writeFileSync(join(dir, header.file), source);

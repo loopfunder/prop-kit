@@ -5,7 +5,10 @@ import test from 'node:test';
 import { ROOT, checkProp, checkSlot, loadSpec, readText } from '../tools/desk-check/prop.mjs';
 
 const palette = ['#263b3b', '#dca44e', '#45675a', '#e6d2aa', '#317d79', '#725362', '#b96546', '#909b91'];
-const spec = loadSpec(ROOT, 'k004');
+// These tests isolate geometric and lexical validity. The full slot floor is
+// exercised through checkSlot and the public tier witnesses in quality.test.
+const geometry = id => ({ ...loadSpec(ROOT, id), quality: undefined });
+const spec = geometry('k004');
 const model = (id = 'k004', limits = spec) => {
   const [x, y, z] = limits.attachment.position;
   return { id, title: 'Étal', attachment: structuredClone(limits.attachment), primitives: [
@@ -105,7 +108,7 @@ test('palette, rotation, vector type and dimensional boundaries', () => {
   checkEdit((_, s) => { s.position[1] = -1; }, /below ground/);
   for (const fields of [[], [0, 0], [0, 0, 0, 0], [0, null, 0]]) checkEdit((_, s) => { s.position = fields; }, /position/);
   for (const id of ['k004', 'k014', 'k024']) {
-    const limits = loadSpec(ROOT, id);
+    const limits = geometry(id);
     const prop = model(id, limits);
     const fullWidth = 200 * limits.footprint[0];
     const fullDepth = 200 * limits.footprint[1];
@@ -120,7 +123,7 @@ test('palette, rotation, vector type and dimensional boundaries', () => {
 
 test('all tier shape and height ceilings, including the 288-triangle ceiling', () => {
   for (const id of ['k004', 'k014', 'k024']) {
-    const limits = loadSpec(ROOT, id);
+    const limits = geometry(id);
     const prop = model(id, limits);
     const judge = () => checkProp(JSON.stringify(prop), { expectedId: id, spec: limits });
     const mount = prop.primitives.pop();
@@ -149,8 +152,8 @@ function turn([x, y, z], quarterTurns) {
 
 test('all four rotated, translated, repainted and reordered forms of each seed match', () => {
   for (const id of ['k001', 'k002', 'k003']) {
-    const source = JSON.parse(readFileSync(join(ROOT, 'props', id + '.json'), 'utf8'));
-    const limits = loadSpec(ROOT, id);
+    const source = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/founding', id + '.json'), 'utf8'));
+    const limits = geometry(id);
     const original = checkProp(JSON.stringify(source), { expectedId: id, spec: limits });
     assert.ok(original.ok, original.errors[0]);
     const existing = new Map([[original.fingerprint, id + '.json']]);
@@ -176,18 +179,19 @@ test('all four rotated, translated, repainted and reordered forms of each seed m
 
 test('a duplicate already in the merged library blocks an unrelated slot', t => {
   const directory = scratch(t);
-  for (const id of ['k004', 'k005']) writeFileSync(join(directory, id + '.json'), JSON.stringify(model(id, loadSpec(ROOT, id))));
-  const candidate = model('k006', loadSpec(ROOT, 'k006'));
+  const fixture = id => JSON.parse(readText(join(ROOT, 'test/fixtures/quality', id + '-pass.json')));
+  for (const id of ['k004', 'k005']) writeFileSync(join(directory, id + '.json'), JSON.stringify({ ...fixture('k004'), id }));
+  const candidate = fixture('k014');
   const result = checkSlot(JSON.stringify(candidate), candidate.id, { directory });
   assert.equal(result.ok, false);
   assert.match(result.errors[0], /k004\.json/);
   assert.match(result.errors[0], /k005\.json/);
 });
 
-test('split parts, changed dimensions and a mirror of an asymmetric seed remain distinct', () => {
+test('exact fingerprints distinguish split parts, changed dimensions and a mirror', () => {
   const id = 'k003';
   const options = { expectedId: id, spec: loadSpec(ROOT, id) };
-  const source = JSON.parse(readText(join(ROOT, 'props/k003.json')));
+  const source = JSON.parse(readText(join(ROOT, 'test/fixtures/founding/k003.json')));
   const original = checkProp(JSON.stringify(source), options);
   assert.ok(original.ok);
   const existing = new Map([[original.fingerprint, 'k003.json']]);

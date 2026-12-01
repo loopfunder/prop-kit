@@ -11,7 +11,7 @@ const spec = JSON.parse(readFileSync(join(ROOT, 'desk', 'project.json'), 'utf8')
 const tools = join(ROOT, 'tools', 'desk-check');
 const scratchRoot = join(ROOT, 'scratch');
 const item = JSON.parse(readFileSync(join(ROOT, 'desk', 'items', 'k002.json'), 'utf8'));
-const text = readFileSync(join(ROOT, item.slot_path), 'utf8');
+const text = readFileSync(join(ROOT, 'test/fixtures/founding', item.item_id + '.json'), 'utf8');
 const path = item.slot_path;
 
 function run(cwd, name, ...args) {

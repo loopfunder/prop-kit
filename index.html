@@ -77,6 +77,7 @@
             <p id="mount"></p>
           </div>
           <div class="piece-actions"><button id="copy-link" type="button">Copy link</button><a class="download" id="download" download>Source JSON <span aria-hidden="true">↓</span></a><p id="copy-status" role="status"></p><input id="manual-link" aria-label="Piece link to copy" readonly hidden></div>
+          <section id="construction" aria-label="Construction notes"></section>
         </div>
       </section>
       <aside class="shelf" aria-labelledby="shelf-title">
@@ -88,9 +89,16 @@
         <p id="shelf-note">Opening the collection…</p>
       </aside>
     </div>
+    <section class="commissions" id="commission-list" aria-labelledby="commissions-heading" hidden>
+      <div class="commission-heading">
+        <div><h2 id="commissions-heading">Open shelf slots</h2><p id="slot-count" role="status"></p></div>
+        <label for="tier-filter">Difficulty <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      </div>
+      <ul id="slot-list"></ul>
+    </section>
   </main>
   <footer class="page site-footer">
-    <div><strong>How a piece gets in</strong><p>A program checks each prop’s size, shape and fit. Open slots have a creator review window; no manual sign-off is needed if it closes without an objection.</p></div>
+    <div><strong>Your name beside a prop on the shelf</strong><p>Prop Kit shows your public handle beside the accepted prop that visitors can inspect on the shelf and in the shared street scene. The credit stays with that prop and appears on your contributor page.</p></div>
     <nav aria-label="Project resources"><a href="LICENSE-PROPS">Props · CC BY 4.0</a><a href="LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/prop-kit">Project source ↗</a></nav>
   </footer>
   <script type="module" src="src/main.js"></script>

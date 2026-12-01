@@ -1,0 +1,70 @@
+{
+  "id": "k014",
+  "title": "Covered book exchange",
+  "attachment": {
+    "name": "display-mount",
+    "position": [
+      65,
+      98,
+      -18
+    ]
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        24,
+        70,
+        56
+      ],
+      "position": [
+        -72,
+        0,
+        0
+      ],
+      "color": "#45675a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        24,
+        70,
+        56
+      ],
+      "position": [
+        72,
+        0,
+        0
+      ],
+      "color": "#45675a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        184,
+        10,
+        68
+      ],
+      "position": [
+        0,
+        70,
+        0
+      ],
+      "color": "#263b3b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        34,
+        18,
+        30
+      ],
+      "position": [
+        65,
+        80,
+        -18
+      ],
+      "color": "#dca44e"
+    }
+  ]
+}

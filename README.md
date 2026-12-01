@@ -5,11 +5,11 @@ Turn a prop, inspect its attachment point, or see every accepted piece in
 one street. The shelf credits the builder and links to the prop's source
 JSON for reuse.
 
+**Your name beside a prop on the shelf.** Prop Kit shows your public handle beside the accepted prop that visitors can inspect on the shelf and in the shared street scene. The credit stays with that prop and appears on your contributor page.
+
 ## Contribute
 
-Choose an open shelf slot through the Help Build desk. Each of the 30 open
-items has a brief, footprint, shape and height limits, and an exact upward
-mount. The first three props are examples.
+Choose an open shelf slot through the Help Build desk. The 30 contribution slots range from small markers to street furniture and corner fixtures. Each illustrated brief lists a tier, build estimate, footprint and exact upward mount. The first three props are founding examples. [Quality floor and worked examples](docs/QUALITY.md)
 
 1. Read the corresponding item in `desk/items/` and [the format](docs/FORMAT.md).
 2. Add its one file, such as `props/k004.json`, and run the local check with
@@ -41,9 +41,7 @@ npm test
 node tools/desk-check/make-items.mjs
 ```
 
-The generator writes all 33 item definitions. Maintainer checkouts with the
-private proof designs in `witnesses/` can regenerate them with `--witnesses`. To test
-without invoking repository tooling, use `PROP_KIT_NO_GIT=1 npm test`.
+The generator writes all 33 item definitions. The optional `--witnesses` flag runs a maintainer’s private draft generator when present. The checked tier examples live in [the quality guide](docs/QUALITY.md#three-studies-from-the-bench). To run the tests with repository history disabled, use `PROP_KIT_NO_GIT=1 npm test`.
 
 ## How acceptance and deployment work
 
@@ -55,7 +53,7 @@ A prop that passes the check is merged automatically. The program is the
 only gate: nobody approves a prop by hand.
 
 On main, the Pages workflow generates `props/index.json` from contributions
-and their adding commits and publishes the static viewer. A public repository
+and their adding commits, refreshes the shelf and slot thumbnails, and publishes the static viewer. A public repository
 can serve the same files from its Pages project subdirectory or a custom
 domain. Set Pages source to GitHub Actions, require `desk-check` on main,
 and give the desk app its existing branch and merge permissions.

@@ -1,0 +1,112 @@
+{
+  "id": "k004",
+  "title": "Kiln Lane marker",
+  "attachment": {
+    "name": "top-mount",
+    "position": [
+      0,
+      64,
+      0
+    ]
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        68,
+        8,
+        40
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "color": "#909b91"
+    },
+    {
+      "shape": "box",
+      "size": [
+        34,
+        7,
+        28
+      ],
+      "position": [
+        0,
+        8,
+        0
+      ],
+      "color": "#263b3b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        21,
+        35,
+        18
+      ],
+      "position": [
+        0,
+        15,
+        0
+      ],
+      "color": "#317d79"
+    },
+    {
+      "shape": "box",
+      "size": [
+        45,
+        8,
+        26
+      ],
+      "position": [
+        0,
+        50,
+        0
+      ],
+      "color": "#dca44e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        27,
+        6,
+        24
+      ],
+      "position": [
+        0,
+        58,
+        0
+      ],
+      "color": "#e6d2aa"
+    },
+    {
+      "shape": "prism",
+      "size": [
+        7,
+        8,
+        12
+      ],
+      "position": [
+        17,
+        58,
+        0
+      ],
+      "color": "#b96546"
+    },
+    {
+      "shape": "prism",
+      "size": [
+        7,
+        8,
+        12
+      ],
+      "position": [
+        -17,
+        58,
+        0
+      ],
+      "color": "#b96546"
+    }
+  ]
+}

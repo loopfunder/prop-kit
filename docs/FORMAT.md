@@ -2,7 +2,7 @@
 
 A contribution is one non-executable regular UTF-8 JSON file at the `slot_path` in your work
 item, such as `props/k004.json`. The open slots run from `k004` to `k033`.
-Read the matching `desk/items/<id>.json` before building. Its `spec` fixes the
+Read the [quality floor and worked studies](QUALITY.md) alongside the matching `desk/items/<id>.json` before building. Its `spec` fixes the
 footprint in cells, maximum height in centimetres, maximum shape count and
 the one attachment name and position. CI reads this file from the base branch.
 
@@ -112,9 +112,10 @@ and a quarter turn applied is equivalent to the original box. A prism has
 the same geometry after a half turn about its own centre. Mirrors are
 distinct unless the geometry also matches a checked turn and translation.
 Stacking the same primitive over itself fails the interior-overlap check.
-The comparison works on primitives. A piece split along faces, a near-copy
-with changed dimensions or an imitation made from different primitives
-can produce a different fingerprint.
+After the exact comparison, the checker also measures the occupied volume of both models.
+Subdividing a solid, nudging its dimensions or repainting it can leave the new assembly
+too close to its neighbour. Each item sets its own distance and construction minimums.
+See the [quality guide](QUALITY.md) for examples and the sampling budget.
 
 ## Check and preview
 

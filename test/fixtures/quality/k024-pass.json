@@ -1,0 +1,252 @@
+{
+  "id": "k024",
+  "title": "Canal cycle service stand",
+  "attachment": {
+    "name": "sign-mount",
+    "position": [
+      96,
+      181,
+      36
+    ]
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        32,
+        14,
+        92
+      ],
+      "position": [
+        -92,
+        0,
+        0
+      ],
+      "color": "#263b3b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        42,
+        14,
+        80
+      ],
+      "position": [
+        96,
+        0,
+        28
+      ],
+      "color": "#263b3b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        24,
+        52,
+        58
+      ],
+      "position": [
+        -92,
+        14,
+        0
+      ],
+      "color": "#45675a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        32,
+        122,
+        42
+      ],
+      "position": [
+        96,
+        14,
+        28
+      ],
+      "color": "#45675a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        43,
+        8,
+        73
+      ],
+      "position": [
+        -92,
+        66,
+        0
+      ],
+      "color": "#dca44e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        30,
+        26,
+        12
+      ],
+      "position": [
+        -92,
+        74,
+        -24
+      ],
+      "color": "#317d79"
+    },
+    {
+      "shape": "box",
+      "size": [
+        30,
+        26,
+        12
+      ],
+      "position": [
+        -92,
+        74,
+        24
+      ],
+      "color": "#317d79"
+    },
+    {
+      "shape": "box",
+      "size": [
+        42,
+        8,
+        62
+      ],
+      "position": [
+        96,
+        136,
+        28
+      ],
+      "color": "#dca44e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        31,
+        37,
+        32
+      ],
+      "position": [
+        96,
+        144,
+        36
+      ],
+      "color": "#e6d2aa"
+    },
+    {
+      "shape": "box",
+      "size": [
+        96,
+        42,
+        48
+      ],
+      "position": [
+        -5,
+        0,
+        -25
+      ],
+      "color": "#b96546"
+    },
+    {
+      "shape": "box",
+      "size": [
+        104,
+        8,
+        55
+      ],
+      "position": [
+        -5,
+        42,
+        -25
+      ],
+      "color": "#263b3b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        10,
+        30,
+        42
+      ],
+      "position": [
+        -45,
+        50,
+        -25
+      ],
+      "color": "#725362"
+    },
+    {
+      "shape": "box",
+      "size": [
+        10,
+        30,
+        42
+      ],
+      "position": [
+        35,
+        50,
+        -25
+      ],
+      "color": "#725362"
+    },
+    {
+      "shape": "box",
+      "size": [
+        100,
+        7,
+        54
+      ],
+      "position": [
+        -5,
+        80,
+        -25
+      ],
+      "color": "#45675a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        26,
+        10,
+        30
+      ],
+      "position": [
+        -30,
+        87,
+        -25
+      ],
+      "color": "#909b91"
+    },
+    {
+      "shape": "prism",
+      "size": [
+        37,
+        17,
+        26
+      ],
+      "position": [
+        17,
+        87,
+        -25
+      ],
+      "color": "#dca44e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        42,
+        13,
+        30
+      ],
+      "position": [
+        -5,
+        50,
+        -30
+      ],
+      "color": "#317d79"
+    }
+  ]
+}

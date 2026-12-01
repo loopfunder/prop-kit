@@ -1,11 +1,11 @@
 {
   "item_id": "k010",
   "title": "Footpath lantern",
-  "brief": "A warm-up. Build one original footpath lantern for the street shelf. Fit it within 200 by 200 cm, centred on x = z = 0, and 185 cm high. Use at most 8 palette shapes. Put the upward-facing top-mount at [0, 94, 0] cm, strictly inside an exposed box top. Start there and work down to the ground. Start with a foot and upright. Give the cap a contrasting colour and leave its top clear. Read docs/FORMAT.md. Add only props/k010.json, run node tools/desk-check/local.mjs props/k010.json, and title the pull request k010.",
-  "acceptance": "One UTF-8 prop at props/k010.json, no more than 32768 bytes. Fit 200 by 200 cm and 185 cm high, with 1 to 8 shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The top-mount at [0, 94, 0] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.",
+  "brief": "Frame a pale lantern chamber above a low foot and turn a lip toward the path. The frame should keep a readable band of light between the cap and the base. This is a starter shelf slot. Fit the 200 × 200 cm plot and stay within 185 cm of the ground. Reach at least 65 cm across the substantial assembly, along x or z. Use 6+ substantial parts in 4+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 8 shapes. Set part bottoms on 3+ levels ≥6 cm apart and centres at 2+ positions ≥12 cm apart along x or z. Use at least 3 palette colours on substantial parts. Leave an exposed box top for the top-mount at [0, 94, 0] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 16% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Read docs/QUALITY.md and docs/FORMAT.md. Add only props/k010.json and title the pull request k010.",
+  "acceptance": "Submit one UTF-8 JSON file of at most 32768 bytes at props/k010.json. The starter check requires the following. Fit the 200 × 200 cm plot and stay within 185 cm of the ground. Reach at least 65 cm across the substantial assembly, along x or z. Use 6+ substantial parts in 4+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 8 shapes. Set part bottoms on 3+ levels ≥6 cm apart and centres at 2+ positions ≥12 cm apart along x or z. Use at least 3 palette colours on substantial parts. Leave an exposed box top for the top-mount at [0, 94, 0] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 16% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Exact geometry copies also fail. Run node tools/desk-check/local.mjs props/k010.json and look for ACCEPTED.",
   "slot_path": "props/k010.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "footprint": [
@@ -21,6 +21,35 @@
         94,
         0
       ]
+    },
+    "quality": {
+      "min_parts": 6,
+      "min_profiles": 4,
+      "min_levels": 3,
+      "min_offsets": 2,
+      "min_colors": 3,
+      "min_distance": 16,
+      "min_span": 65
     }
+  },
+  "detail": {
+    "summary": "Frame a pale lantern chamber above a low foot and turn a lip toward the path. The frame should keep a readable band of light between the cap and the base.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Shape a compact body, place the side details and check clearance at the mount."
+    },
+    "preview": "thumbs/slot-k010.svg",
+    "needs": [
+      "Fit the 200 × 200 cm plot and stay within 185 cm of the ground.",
+      "Reach at least 65 cm across the substantial assembly, along x or z.",
+      "Use 6+ substantial parts in 4+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 8 shapes.",
+      "Set part bottoms on 3+ levels ≥6 cm apart and centres at 2+ positions ≥12 cm apart along x or z.",
+      "Use at least 3 palette colours on substantial parts.",
+      "Leave an exposed box top for the top-mount at [0, 94, 0] cm.",
+      "Ground each part or support it on a box. Keep solid interiors apart.",
+      "Reach 16% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules."
+    ]
   }
 }

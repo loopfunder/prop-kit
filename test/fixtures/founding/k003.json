@@ -1,0 +1,18 @@
+{
+  "id": "k003",
+  "title": "Parcel stack",
+  "attachment": { "name": "parcel-mount", "position": [31, 108, -18] },
+  "primitives": [
+    { "shape": "box", "size": [135, 9, 13], "position": [-7, 0, 15], "color": "#263b3b" },
+    { "shape": "box", "size": [135, 9, 13], "position": [-7, 0, -41], "color": "#263b3b" },
+    { "shape": "box", "size": [146, 9, 81], "position": [-7, 9, -13], "color": "#45675a" },
+    { "shape": "box", "size": [64, 38, 63], "position": [31, 18, -18], "color": "#b96546" },
+    { "shape": "box", "size": [67, 7, 66], "position": [31, 56, -18], "color": "#e6d2aa" },
+    { "shape": "box", "size": [49, 38, 47], "position": [31, 63, -18], "color": "#317d79" },
+    { "shape": "box", "size": [51, 7, 51], "position": [31, 101, -18], "color": "#e6d2aa" },
+    { "shape": "box", "size": [52, 23, 48], "position": [-43, 18, -15], "color": "#725362" },
+    { "shape": "box", "size": [56, 7, 52], "position": [-43, 41, -15], "color": "#dca44e" },
+    { "shape": "box", "size": [34, 17, 34], "position": [-34, 48, -11], "color": "#909b91", "rotation_y": 90 },
+    { "shape": "box", "size": [13, 4, 34], "position": [-34, 65, -11], "color": "#e6d2aa" }
+  ]
+}

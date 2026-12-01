@@ -16,7 +16,7 @@ const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 test('the full registry publishes checked stats and attribution, in slot order', async () => {
   const { buildPropsIndex, authorFrom, parseLog } = await needs('../tools/registry/build-props-index.mjs', 'buildPropsIndex');
   const entries = ['k003', 'k002', 'k001'].map((id, n) => ({
-    file: `${id}.json`, text: read(`../props/${id}.json`),
+    file: `${id}.json`, text: read(`./fixtures/founding/${id}.json`),
     email: n === 0 ? '23+Example-User@users.noreply.github.com' : undefined,
   }));
   const { index, skipped } = buildPropsIndex([...entries, { file: 'k004.json', text: '{}' }]);

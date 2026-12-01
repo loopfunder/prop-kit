@@ -1,0 +1,19 @@
+{
+  "id": "k001",
+  "title": "Signal lamp",
+  "attachment": { "name": "lantern-cap", "position": [0, 190, 0] },
+  "primitives": [
+    { "shape": "box", "size": [58, 8, 58], "position": [0, 0, 0], "color": "#909b91" },
+    { "shape": "box", "size": [39, 13, 39], "position": [0, 8, 0], "color": "#263b3b" },
+    { "shape": "box", "size": [17, 82, 17], "position": [0, 21, 0], "color": "#45675a" },
+    { "shape": "box", "size": [25, 7, 25], "position": [0, 103, 0], "color": "#dca44e" },
+    { "shape": "box", "size": [15, 33, 15], "position": [0, 110, 0], "color": "#45675a" },
+    { "shape": "box", "size": [39, 5, 39], "position": [0, 143, 0], "color": "#263b3b" },
+    { "shape": "box", "size": [29, 25, 29], "position": [0, 148, 0], "color": "#e6d2aa" },
+    { "shape": "box", "size": [3, 25, 3], "position": [16, 148, 16], "color": "#45675a" },
+    { "shape": "box", "size": [3, 25, 3], "position": [-16, 148, 16], "color": "#45675a" },
+    { "shape": "box", "size": [3, 25, 3], "position": [16, 148, -16], "color": "#45675a" },
+    { "shape": "box", "size": [3, 25, 3], "position": [-16, 148, -16], "color": "#45675a" },
+    { "shape": "box", "size": [44, 17, 44], "position": [0, 173, 0], "color": "#263b3b" }
+  ]
+}

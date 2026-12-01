@@ -20,7 +20,9 @@ export function registryEntries(index) {
         !vec([entry.height, entry.shapes, entry.triangles], 3, 1, 400) || entry.shapes > MAX_SHAPES) continue;
     if (entries.has(entry.id)) continue;
     const { id, file, title, author, height, shapes, triangles, footprint } = entry;
-    entries.set(id, { id, file, title, author, height, shapes, triangles, footprint });
+    const record = { id, file, title, author, height, shapes, triangles, footprint };
+    if (['starter', 'standard', 'showcase'].includes(entry.tier)) record.tier = entry.tier;
+    entries.set(id, record);
   }
   return [...entries.values()].sort((a, b) => a.id.localeCompare(b.id));
 }

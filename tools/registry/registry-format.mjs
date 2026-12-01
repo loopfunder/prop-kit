@@ -23,7 +23,8 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkProp, loadSpec, readText } from '../desk-check/prop.mjs';
+import { makeThumbs } from '../make-thumbs.mjs';
+import { checkPublishedProp, loadSpec, readText } from '../desk-check/prop.mjs';
 import { SLOT_COUNT, SLOT_ID, slotId } from '../../src/format.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -35,19 +36,28 @@ export function authorFrom(record) {
 // entries: [{ file: 'p001.json', text, email, name, message }] -> { index, skipped }
 export function buildPropsIndex(entries) {
   const props = [];
+  const slots = Array.from({ length: SLOT_COUNT }, (_, i) => {
+    const id = slotId(i + 1);
+    const { title, detail, spec } = JSON.parse(readText(join(ROOT, 'desk/items', id + '.json')));
+    return { id, title, detail, spec };
+  });
+  const reserved = new Set(JSON.parse(readText(join(ROOT, 'desk/kit.json'))).seedIds);
   const skipped = [];
   for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = e.file.replace(/\.json$/, '');
     if (!SLOT_ID.test(id) || e.file !== `${id}.json`) continue;
-    const r = checkProp(e.text, { expectedId: id, spec: loadSpec(ROOT, id) });
+    const r = checkPublishedProp(e.text, { expectedId: id, spec: loadSpec(ROOT, id), root: ROOT });
     if (!r.ok) {
       skipped.push({ file: e.file, reason: r.errors[0] });
       continue;
     }
-    const seedAuthor = Number(id.slice(1)) <= 3 ? 'loopfunder' : 'unknown';
-    props.push({ id, title: r.prop.title, author: authorFrom(e) ?? seedAuthor, file: `props/${e.file}`, ...r.stats });
+    const seedAuthor = reserved.has(id) ? 'loopfunder' : 'unknown';
+    props.push({ id, title: r.prop.title, author: authorFrom(e) ?? seedAuthor, file: `props/${e.file}`,
+      tier: slots[Number(id.slice(1)) - 1].detail.tier, preview: `thumbs/${id}.svg`, ...r.stats });
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-props-index.mjs', props }, skipped };
+  const filled = new Set(props.map(prop => prop.id));
+  const openSlots = slots.filter(({ id }) => !reserved.has(id) && !filled.has(id));
+  return { index: { version: 1, generated_by: 'tools/registry/build-props-index.mjs', props, openSlots }, skipped };
 }
 
 export function serialize(index) {
@@ -74,7 +84,8 @@ export function main() {
     entries.push({ file, text, ...credit });
   }
   const { index, skipped } = buildPropsIndex(entries);
-  for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
+  if (skipped.length) throw new Error(`${skipped[0].file}: ${skipped[0].reason}`);
+  makeThumbs(ROOT, { check: process.argv.includes('--check') });
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

@@ -102,6 +102,102 @@ export function shapeFingerprint(primitives) {
   return best;
 }
 
+const rules = [
+  ['min_parts', 'substantial parts', 24],
+  ['min_profiles', 'distinct dimension profiles', 24],
+  ['min_levels', 'separated bottom levels', 24],
+  ['min_offsets', 'separated plan centres on one axis', 24],
+  ['min_colors', 'palette colours on substantial parts', 8],
+  ['min_span', 'cm of horizontal span', 400],
+  ['min_distance', 'voxel distance', 100],
+];
+
+function validQuality(quality) {
+  return object(quality) && rules.every(([key, , max]) => integer(quality[key], 1, max));
+}
+
+function separated(values, gap) {
+  let last = -Infinity;
+  let count = 0;
+  for (const n of values.sort((a, b) => a - b)) {
+    if (n >= last + gap) {
+      count++;
+      last = n;
+    }
+  }
+  return count;
+}
+
+// Each of the six measures inspects at most 24 parts. A fine wire, seam,
+// or one-centimetre paint chip can decorate an assembly without buying credit.
+function substantialParts(parts) {
+  return parts.filter(p => Math.min(...p.size) >= 3 && Math.max(...p.size) >= 12);
+}
+
+export function qualityMetrics(parts) {
+  const substantial = substantialParts(parts);
+  const bucket = n => Math.max(1, Math.round(n / 8));
+  const profiles = substantial.map(({ shape, size: [w, h, d] }) =>
+    [shape, bucket(Math.min(w, d)), bucket(h), bucket(Math.max(w, d))].join(','));
+  const axis = (i, gap) => separated(substantial.map(p => p.position[i]), gap);
+  const solids = substantial.map(describe);
+  const span = (axis, width) => solids.length ?
+    (Math.max(...solids.map(p => p[axis] + p[width])) - Math.min(...solids.map(p => p[axis] - p[width]))) / 2 : 0;
+  return {
+    min_span: Math.max(span('x', 'wx'), span('z', 'wz')),
+    min_parts: substantial.length, min_profiles: new Set(profiles).size,
+    min_levels: axis(1, 6), min_offsets: Math.max(axis(0, 12), axis(2, 12)),
+    min_colors: new Set(substantial.map(p => p.color)).size,
+  };
+}
+
+// Sample actual solids inside their combined bounding box. Integer grid
+// indices give all four rotations without re-sampling. Up to 4096 centres
+// times 24 solids per prop, and 4 * 4096 membership probes per neighbour.
+function voxels(parts) {
+  const substantial = substantialParts(parts);
+  // Decorative outliers must not move the grid. Archived, all-thin geometry
+  // still provides a comparison surface when no substantial part survives.
+  const solids = (substantial.length ? substantial : parts).map(describe);
+  const extent = (centre, radius) => [
+    Math.min(...solids.map(p => p[centre] - p[radius])),
+    Math.max(...solids.map(p => p[centre] + p[radius])),
+  ];
+  const [left, right] = extent('x', 'wx');
+  const [near, far] = extent('z', 'wz');
+  const top = Math.max(...solids.map(p => p.top));
+  const masks = Array.from({ length: 4 }, () => new Set());
+  for (let iy = 0; iy < 16; iy++) {
+    const y = top * (iy + 0.5) / 16;
+    const slice = solids.filter(p => p.y <= y && y < p.top).map(p => section(p, y));
+    for (let ix = 0; ix < 16; ix++) {
+      const x = left + (right - left) * (ix + 0.5) / 16;
+      for (let iz = 0; iz < 16; iz++) {
+        const z = near + (far - near) * (iz + 0.5) / 16;
+        if (!slice.some(s => s.left <= x*s.denominator && x*s.denominator <= s.right &&
+            s.near <= z*s.denominator && z*s.denominator <= s.far)) continue;
+        let u = ix, v = iz;
+        for (const mask of masks) {
+          mask.add(256 * iy + 16 * u + v);
+          [u, v] = [v, 15 - u];
+        }
+      }
+    }
+  }
+  return masks;
+}
+
+function voxelDistance(a, rotations) {
+  let distance = 100;
+  for (const b of rotations) {
+    let matches = 0;
+    for (const cell of a) if (b.has(cell)) matches++;
+    const union = a.size + b.size - matches;
+    distance = Math.min(distance, union ? 100 * (union - matches) / union : 0);
+  }
+  return distance;
+}
+
 export function checkProp(text, { expectedId, spec, existing } = {}) {
   if (typeof text !== 'string') return reject('submission must be UTF-8 JSON text');
   if (text.length > MAX_BYTES || Buffer.byteLength(text) > MAX_BYTES) return reject(`too large to verify: file exceeds ${MAX_BYTES} bytes`);
@@ -192,6 +288,13 @@ export function checkProp(text, { expectedId, spec, existing } = {}) {
   const fingerprint = shapeFingerprint(primitives);
   const duplicate = existing?.get(fingerprint);
   if (duplicate) return reject(`this prop has the same shapes as props/${safeText(duplicate, 20)}; design a new prop`);
+  if (spec.quality !== undefined) {
+    if (!validQuality(spec.quality)) return reject('base item quality limits are invalid; contact the desk');
+    const measures = qualityMetrics(primitives);
+    for (const [key, label] of rules.slice(0, -1)) {
+      if (measures[key] < spec.quality[key]) return reject(`${measures[key]} ${label}; this slot needs at least ${spec.quality[key]}`);
+    }
+  }
   return { ok: true, errors: [], prop, fingerprint, stats: { shapes: primitives.length, triangles, height, footprint: spec.footprint } };
 }
 
@@ -227,15 +330,33 @@ export function loadSpec(root, id) {
   } catch (error) {
     throw new Error(`cannot read base item spec for ${id}: ${error.message}`);
   }
-  if (item?.item_id !== id || item?.slot_path !== `props/${id}.json` || !validSpec(item.spec)) {
+  if (item?.item_id !== id || item?.slot_path !== `props/${id}.json` || !validSpec(item.spec) || !validQuality(item.spec.quality)) {
     throw new Error(`invalid base item spec for ${id}`);
   }
   return item.spec;
 }
 
-export function loadFingerprints(root, directory, skipId) {
+function loadLegacy(root) {
+  const record = parseStrictJson(readText(join(root, 'desk', 'legacy.json')), { maxDepth: 2, maxLength: MAX_BYTES });
+  if (!object(record) || Object.entries(record).some(([id, hash]) => !SLOT_ID.test(id) ||
+      typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash))) throw new Error('invalid base legacy record');
+  return record;
+}
+
+function legacyMatch(text, id, legacy) {
+  return Object.hasOwn(legacy, id) && createHash('sha256').update(text).digest('hex') === legacy[id];
+}
+
+// Only immutable historical bytes skip the new floor, never validity or exact duplicate checks.
+export function checkPublishedProp(text, { expectedId, spec, root = ROOT, legacy = loadLegacy(root) }) {
+  const historical = legacyMatch(text, expectedId, legacy);
+  return checkProp(text, { expectedId, spec: historical ? { ...spec, quality: undefined } : spec });
+}
+
+function loadPeers(root, directory, skipId, legacy) {
   if (!lstatSync(directory).isDirectory()) throw new Error('existing props path must be a directory');
   const existing = new Map();
+  const peers = [];
   // Enumerate the fixed 33 slots, never an unbounded directory listing.
   for (let n = 1; n <= SLOT_COUNT; n++) {
     const id = slotId(n);
@@ -248,21 +369,44 @@ export function loadFingerprints(root, directory, skipId) {
       if (error.code === 'ENOENT') continue;
       throw new Error(`cannot read merged prop ${name}: ${error.message}`);
     }
-    const result = checkProp(text, { expectedId: id, spec: loadSpec(root, id) });
+    const spec = loadSpec(root, id);
+    const result = checkPublishedProp(text, { expectedId: id, spec, root, legacy });
     if (!result.ok) throw new Error(`cannot verify merged prop ${name}: ${result.errors[0]}`);
     const previous = existing.get(result.fingerprint);
     if (previous) throw new Error(`merged props ${previous} and ${name} have the same shapes; repair the base library`);
     existing.set(result.fingerprint, name);
+    peers.push({ name, parts: result.prop.primitives,
+      distance: legacyMatch(text, id, legacy) ? 0 : spec.quality.min_distance });
   }
-  return existing;
+  return { existing, peers };
 }
 
-export function checkSlot(text, id, { root = ROOT, directory = join(root, 'props') } = {}) {
+export function loadFingerprints(root, directory, skipId) {
+  return loadPeers(root, directory, skipId, loadLegacy(root)).existing;
+}
+
+export function checkSlot(text, id, { root = ROOT, directory = join(root, 'props'), published = false } = {}) {
   try {
-    const result = checkProp(text, { expectedId: id, spec: loadSpec(root, id) });
+    const spec = loadSpec(root, id);
+    const legacy = loadLegacy(root);
+    const historical = published && legacyMatch(text, id, legacy);
+    const result = historical ? checkPublishedProp(text, { expectedId: id, spec, root, legacy }) :
+      checkProp(text, { expectedId: id, spec });
     if (!result.ok) return result;
-    const duplicate = loadFingerprints(root, directory, id).get(result.fingerprint);
-    return duplicate ? reject(`this prop has the same shapes as props/${duplicate}; design a new prop`) : result;
+    const { existing, peers } = loadPeers(root, directory, id, legacy);
+    const duplicate = existing.get(result.fingerprint);
+    if (duplicate) return reject(`this prop has the same shapes as props/${duplicate}; design a new prop`);
+    if (!peers.length) return result;
+    const [candidate] = voxels(result.prop.primitives);
+    for (const peer of peers) {
+      const required = Math.max(historical ? 0 : spec.quality.min_distance, peer.distance);
+      if (!required) continue;
+      const distance = voxelDistance(candidate, voxels(peer.parts));
+      if (distance < required) {
+        return reject(`voxel distance to props/${peer.name} is ${distance.toFixed(2)}%; this slot needs at least ${required}%`);
+      }
+    }
+    return result;
   } catch (error) {
     return reject(error.message);
   }

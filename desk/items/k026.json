@@ -1,11 +1,11 @@
 {
   "item_id": "k026",
   "title": "Ticket booth",
-  "brief": "Corner fixtures. Build one original ticket booth for the street shelf. Fit it within 400 by 400 cm, centred on x = z = 0, and 300 cm high. Use at most 24 palette shapes. Put the upward-facing sign-mount at [102, 193, 28] cm, strictly inside an exposed box top. Start there and work down to the ground. Try a four-legged stand with room underneath, a gable at one end, and a clear sign mount on the other. Read docs/FORMAT.md. Add only props/k026.json, run node tools/desk-check/local.mjs props/k026.json, and title the pull request k026.",
-  "acceptance": "One UTF-8 prop at props/k026.json, no more than 32768 bytes. Fit 400 by 400 cm and 300 cm high, with 1 to 24 shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The sign-mount at [102, 193, 28] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.",
+  "brief": "Make a ticket booth with a service opening, a sill and a narrow canopy over the queue. Set the sign mount on its public face so the entrance can be found along the street. This is a showcase shelf slot. Fit the 400 × 400 cm plot and stay within 300 cm of the ground. Reach at least 150 cm across the substantial assembly, along x or z. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [102, 193, 28] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Read docs/QUALITY.md and docs/FORMAT.md. Add only props/k026.json and title the pull request k026.",
+  "acceptance": "Submit one UTF-8 JSON file of at most 32768 bytes at props/k026.json. The showcase check requires the following. Fit the 400 × 400 cm plot and stay within 300 cm of the ground. Reach at least 150 cm across the substantial assembly, along x or z. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [102, 193, 28] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Exact geometry copies also fail. Run node tools/desk-check/local.mjs props/k026.json and look for ACCEPTED.",
   "slot_path": "props/k026.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "footprint": [
@@ -21,6 +21,35 @@
         193,
         28
       ]
+    },
+    "quality": {
+      "min_parts": 15,
+      "min_profiles": 8,
+      "min_levels": 5,
+      "min_offsets": 4,
+      "min_colors": 5,
+      "min_distance": 28,
+      "min_span": 150
     }
+  },
+  "detail": {
+    "summary": "Make a ticket booth with a service opening, a sill and a narrow canopy over the queue. Set the sign mount on its public face so the entrance can be found along the street.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Lay out multiple work areas, align their supports and revise the silhouette against the collection."
+    },
+    "preview": "thumbs/slot-k026.svg",
+    "needs": [
+      "Fit the 400 × 400 cm plot and stay within 300 cm of the ground.",
+      "Reach at least 150 cm across the substantial assembly, along x or z.",
+      "Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes.",
+      "Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z.",
+      "Use at least 5 palette colours on substantial parts.",
+      "Leave an exposed box top for the sign-mount at [102, 193, 28] cm.",
+      "Ground each part or support it on a box. Keep solid interiors apart.",
+      "Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules."
+    ]
   }
 }

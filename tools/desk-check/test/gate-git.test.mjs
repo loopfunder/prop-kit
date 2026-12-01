@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const GATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'gate.mjs');
 const PROP = join(dirname(fileURLToPath(import.meta.url)), '..', 'prop.mjs');
-const SEEDS = new URL('../../../props/', import.meta.url);
+const SEEDS = new URL('../../../test/fixtures/founding/', import.meta.url);
 const FINAL = join(dirname(fileURLToPath(import.meta.url)), '..', 'final.mjs');
 
 const gitDisabled = process.env.PROP_KIT_NO_GIT === '1';
@@ -274,16 +274,13 @@ test('real git: an added prop passes end to end exactly as before, with the desk
 });
 
 test('real git: a renamed, recoloured copy of a merged prop passes the gate but fails the check', { skip: gitSkip }, () => {
-  const original = {
-    id: 'k004', title: 'Original marker', attachment: { name: 'top-mount', position: [0, 64, 0] },
-    primitives: [
-      { shape: 'box', size: [14, 63, 16], position: [0, 0, 0], color: '#b96546' },
-      { shape: 'box', size: [16, 1, 17], position: [0, 63, 0], color: '#dca44e' },
-    ],
-  };
+  const original = JSON.parse(readFileSync(new URL('../../../test/fixtures/quality/k004-pass.json', import.meta.url), 'utf8'));
   const copy = {
     ...original, id: 'k005', title: 'Paper marker',
-    primitives: original.primitives.map(p => ({ ...p, color: '#317d79', rotation_y: 90 })).reverse(),
+    primitives: original.primitives.map(p => ({
+      ...p, color: p.color === '#317d79' ? '#725362' : p.color, rotation_y: 90,
+      position: [p.position[2], p.position[1], -p.position[0]],
+    })).reverse(),
   };
   const ctx = makeRepo((repo) => writeFileSync(join(repo, 'props', 'k005.json'), JSON.stringify(copy)));
   try {
