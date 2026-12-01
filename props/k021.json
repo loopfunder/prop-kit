@@ -1,0 +1,21 @@
+{
+  "id": "k021",
+  "title": "Sweet Pea Wrapping Bench",
+  "attachment": { "name": "display-mount", "position": [-93, 126, -6] },
+  "primitives": [
+    { "shape": "box", "size": [64, 77, 65], "position": [-88, 0, -1], "color": "#725362" },
+    { "shape": "box", "size": [16, 77, 26], "position": [31, 0, -26], "color": "#263b3b" },
+    { "shape": "box", "size": [208, 9, 82], "position": [-20, 77, 7], "color": "#e6d2aa" },
+    { "shape": "box", "size": [66, 31, 10], "position": [-48, 86, -29], "color": "#45675a" },
+    { "shape": "box", "size": [133, 9, 45], "position": [-44, 117, -24], "color": "#45675a" },
+    { "shape": "box", "size": [51, 11, 27], "position": [-38, 126, -26], "color": "#317d79" },
+    { "shape": "box", "size": [42, 14, 10], "position": [-38, 137, -26], "color": "#45675a" },
+    { "shape": "prism", "size": [24, 17, 14], "position": [-50, 151, -25], "color": "#b96546" },
+    { "shape": "prism", "size": [18, 12, 12], "position": [-26, 151, -25], "color": "#dca44e" },
+    { "shape": "box", "size": [52, 36, 78], "position": [111, 0, 13], "color": "#725362" },
+    { "shape": "box", "size": [8, 19, 78], "position": [89, 36, 13], "color": "#725362" },
+    { "shape": "box", "size": [8, 19, 78], "position": [133, 36, 13], "color": "#725362" },
+    { "shape": "box", "size": [15, 64, 16], "position": [106, 36, -7], "color": "#dca44e" },
+    { "shape": "box", "size": [17, 48, 18], "position": [114, 36, 24], "color": "#909b91" }
+  ]
+}
