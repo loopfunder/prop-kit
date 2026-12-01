@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the prop list is built when the site is deployed (or locally: npm run registry)
+props/index.json
+.env
+.env.*
+# Local project brief and background research
+/SPEC.md
+/IDEA.json
+
+# Constructive proofs and local test artifacts
+witnesses/

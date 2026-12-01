@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a community-built shelf of modular 3D props, and see them together on one street.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Prop Kit</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page masthead">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Prop Kit</a>
+      <a class="join" href="https://loopfunder.com/help-build/prop-kit">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">A street in pieces.</h1>
+      <p>Browse a growing shelf of modular 3D scenery. Pick a prop to view it from different angles, inspect its mount, and download its source file.</p>
+    </section>
+    <div class="workspace">
+      <section class="viewer" aria-labelledby="view-title">
+        <div class="viewer-bar">
+          <h2 id="view-title" tabindex="-1">Street scene</h2>
+          <button type="button" id="show-street" hidden>Back to street</button>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="stage" aria-label="3D viewer" aria-describedby="stage-description" role="img"></canvas>
+          <p id="stage-description" class="sr-only">The shared street displays every available prop. The shelf lists the props and their details.</p>
+          <p class="viewer-status" id="viewer-status" role="status">Loading the street…</p>
+        </div>
+        <div class="controls">
+          <div role="group" aria-label="Rotate model">
+            <button type="button" id="turn-left" aria-label="Rotate left" title="Rotate left" disabled>↶</button>
+            <button type="button" id="turn-right" aria-label="Rotate right" title="Rotate right" disabled>↷</button>
+          </div>
+          <div role="group" aria-label="Zoom">
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out" disabled>−</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in" disabled>+</button>
+          </div>
+          <button type="button" id="reset-view" disabled>Reset view</button>
+          <button type="button" id="toggle-socket" aria-pressed="false" disabled hidden>Show mount</button>
+          <span class="orbit-help">Drag to orbit · Scroll to zoom</span>
+        </div>
+        <div class="metadata" id="metadata" hidden>
+          <div>
+            <p class="attribution" id="credit"></p>
+            <p id="stats"></p>
+            <p id="mount"></p>
+          </div>
+          <a class="download" id="download" download>Download JSON <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+      <aside class="shelf" aria-labelledby="shelf-title">
+        <div class="shelf-heading">
+          <h2 id="shelf-title">The shelf</h2>
+          <p id="shelf-count" role="status">Loading…</p>
+        </div>
+        <ul id="shelf-list"></ul>
+      </aside>
+    </div>
+  </main>
+  <footer class="page site-footer">
+    <span>Prop Kit</span>
+    <a href="LICENSE-PROPS">Prop content licensed CC BY 4.0</a>
+  </footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

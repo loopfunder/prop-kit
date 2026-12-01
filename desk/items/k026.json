@@ -1,0 +1,26 @@
+{
+  "item_id": "k026",
+  "title": "Ticket booth",
+  "brief": "Corner fixtures. Build one original ticket booth for the street shelf. Fit it within 400 by 400 cm, centred on x = z = 0, and 300 cm high. Use at most 24 palette shapes. Put the upward-facing sign-mount at [102, 193, 28] cm, strictly inside an exposed box top. Start there and work down to the ground. Try a four-legged stand with room underneath, a gable at one end, and a clear sign mount on the other. Read docs/FORMAT.md. Add only props/k026.json, run node tools/desk-check/local.mjs props/k026.json, and title the pull request k026.",
+  "acceptance": "One UTF-8 prop at props/k026.json, no more than 32768 bytes. Fit 400 by 400 cm and 300 cm high, with 1 to 24 shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The sign-mount at [102, 193, 28] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.",
+  "slot_path": "props/k026.json",
+  "check_kind": "creator",
+  "points": 30,
+  "depends_on": [],
+  "spec": {
+    "footprint": [
+      2,
+      2
+    ],
+    "max_height": 300,
+    "max_shapes": 24,
+    "attachment": {
+      "name": "sign-mount",
+      "position": [
+        102,
+        193,
+        28
+      ]
+    }
+  }
+}

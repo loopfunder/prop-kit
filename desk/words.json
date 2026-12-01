@@ -1,0 +1,11 @@
+{
+  "slug": "prop-kit",
+  "title": "Prop Kit",
+  "summary": "Build one small piece of scenery. Browse every prop on the shelf and on a shared street.",
+  "item_one": "shelf slot",
+  "item_many": "shelf slots",
+  "built_one": "prop",
+  "built_many": "props",
+  "whole_name": "kit",
+  "site_label": "See the kit"
+}

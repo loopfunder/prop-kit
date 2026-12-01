@@ -1,0 +1,26 @@
+{
+  "item_id": "k009",
+  "title": "Water jug stand",
+  "brief": "A warm-up. Build one original water jug stand for the street shelf. Fit it within 200 by 200 cm, centred on x = z = 0, and 185 cm high. Use at most 8 palette shapes. Put the upward-facing top-mount at [0, 84, 0] cm, strictly inside an exposed box top. Start there and work down to the ground. Start with a foot and upright. Give the cap a contrasting colour and leave its top clear. Read docs/FORMAT.md. Add only props/k009.json, run node tools/desk-check/local.mjs props/k009.json, and title the pull request k009.",
+  "acceptance": "One UTF-8 prop at props/k009.json, no more than 32768 bytes. Fit 200 by 200 cm and 185 cm high, with 1 to 8 shapes. Every primitive is palette-matched, grounded through positive-area box-top contact or on the ground, and clear of other interiors. The top-mount at [0, 84, 0] cm has an exposed box top. The shape fingerprint differs from all merged props. The local check prints ACCEPTED.",
+  "slot_path": "props/k009.json",
+  "check_kind": "creator",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "footprint": [
+      1,
+      1
+    ],
+    "max_height": 185,
+    "max_shapes": 8,
+    "attachment": {
+      "name": "top-mount",
+      "position": [
+        0,
+        84,
+        0
+      ]
+    }
+  }
+}
