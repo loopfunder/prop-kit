@@ -1,0 +1,70 @@
+{
+  "id": "k004",
+  "title": "Wayfinding bollard",
+  "attachment": {
+    "name": "top-mount",
+    "position": [
+      0,
+      64,
+      0
+    ]
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "color": "#909b91",
+      "size": [
+        46,
+        8,
+        42
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "color": "#b96546",
+      "size": [
+        16,
+        34,
+        18
+      ],
+      "position": [
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "color": "#263b3b",
+      "size": [
+        24,
+        5,
+        24
+      ],
+      "position": [
+        0,
+        42,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "color": "#e6d2aa",
+      "size": [
+        38,
+        17,
+        38
+      ],
+      "position": [
+        0,
+        47,
+        0
+      ]
+    }
+  ]
+}
