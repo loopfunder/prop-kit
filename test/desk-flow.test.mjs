@@ -149,7 +149,7 @@ test('authorized desk removal reaches the final verdict without reading submissi
   const accepted = evaluateGate({
     project: spec, nameStatus: `D\0${path}\0`, title: 'remove k002',
     pr: { authorId: String(spec.desk_bot_id), headRepo: 'loopfunder/prop-kit',
-      baseRepo: 'loopfunder/prop-kit', headRef: 'desk/remove-k002' },
+      baseRepo: 'loopfunder/prop-kit', headRef: 'desk/remove-k002-deadbeef' },
     git: {
       entryAt: () => null, existsOnBase: () => true,
       size: () => assert.fail('removal sized the deleted file'),

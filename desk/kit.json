@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "props",
+  "index": "props/index.json",
+  "checker": "prop.mjs",
+  "stage": "prop",
+  "registry": "build-props-index.mjs",
+  "seedIds": [
+    "k001",
+    "k002",
+    "k003"
+  ],
+  "specs": false,
+  "pages": [
+    "index.html",
+    "src",
+    "vendor",
+    "props",
+    "LICENSE",
+    "LICENSE-PROPS",
+    "NOTICE"
+  ]
+}
