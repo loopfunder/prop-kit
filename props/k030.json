@@ -1,0 +1,31 @@
+{
+  "id": "k030",
+  "title": "Bias Cut Cloth Shop",
+  "attachment": { "name": "sign-mount", "position": [114, 217, 12] },
+  "primitives": [
+    { "shape": "box", "size": [10, 78, 14], "position": [-149, 0, -57], "color": "#263b3b" },
+    { "shape": "box", "size": [10, 78, 14], "position": [-56, 0, -65], "color": "#263b3b" },
+    { "shape": "box", "size": [128, 8, 42], "position": [-92, 78, -45], "color": "#317d79" },
+    { "shape": "box", "size": [10, 62, 14], "position": [-149, 86, -57], "color": "#263b3b" },
+    { "shape": "box", "size": [10, 62, 14], "position": [-56, 86, -65], "color": "#263b3b" },
+    { "shape": "box", "size": [128, 8, 42], "position": [-92, 148, -45], "color": "#317d79" },
+    { "shape": "box", "size": [10, 61, 14], "position": [-149, 156, -57], "color": "#263b3b" },
+    { "shape": "box", "size": [10, 61, 14], "position": [-56, 156, -65], "color": "#263b3b" },
+    { "shape": "box", "size": [300, 14, 24], "position": [-12, 217, -51], "color": "#45675a" },
+    { "shape": "box", "size": [35, 14, 53], "position": [114, 0, -27], "color": "#909b91" },
+    { "shape": "box", "size": [14, 193, 28], "position": [114, 14, -36], "color": "#263b3b" },
+    { "shape": "box", "size": [34, 10, 70], "position": [114, 207, -8], "color": "#dca44e" },
+    { "shape": "box", "size": [43, 78, 66], "position": [-108, 0, 22], "color": "#45675a" },
+    { "shape": "box", "size": [30, 17, 72], "position": [54, 0, 4], "color": "#909b91" },
+    { "shape": "box", "size": [12, 61, 24], "position": [54, 17, -20], "color": "#45675a" },
+    { "shape": "box", "size": [238, 8, 96], "position": [-14, 78, 24], "color": "#e6d2aa" },
+    { "shape": "box", "size": [33, 10, 31], "position": [-122, 86, -45], "color": "#725362" },
+    { "shape": "box", "size": [31, 8, 28], "position": [-123, 96, -44], "color": "#b96546" },
+    { "shape": "box", "size": [35, 9, 34], "position": [-83, 86, -44], "color": "#dca44e" },
+    { "shape": "box", "size": [32, 7, 30], "position": [-82, 95, -43], "color": "#e6d2aa" },
+    { "shape": "box", "size": [29, 9, 29], "position": [-123, 156, -42], "color": "#dca44e" },
+    { "shape": "box", "size": [27, 7, 26], "position": [-122, 165, -41], "color": "#e6d2aa" },
+    { "shape": "box", "size": [37, 12, 36], "position": [-83, 156, -45], "color": "#b96546" },
+    { "shape": "box", "size": [34, 8, 32], "position": [-84, 168, -44], "color": "#725362" }
+  ]
+}
