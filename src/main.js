@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { authorLine, modelFrame, prismPositions, propToModel, registryEntries, streetPositions } from './geometry.js';
+import { drawing } from './drawing.js';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -31,6 +32,24 @@ let models = [];
 let entries = [];
 let pendingSelection = false;
 const shelfLinks = new Map();
+const preference = matchMedia('(prefers-color-scheme: dark)');
+let chosenTheme;
+try { chosenTheme = localStorage.getItem('prop-kit-theme'); } catch {}
+
+function setTheme() {
+  const dark = chosenTheme ? chosenTheme === 'dark' : preference.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  byId('theme').setAttribute('aria-pressed', String(dark));
+  scene.background = new THREE.Color(dark ? 0x314643 : 0xe4e8d9);
+  draw();
+}
+setTheme();
+preference.addEventListener('change', setTheme);
+byId('theme').addEventListener('click', () => {
+  chosenTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('prop-kit-theme', chosenTheme); } catch {}
+  setTheme();
+});
 
 try {
   renderer = new THREE.WebGLRenderer({ canvas: stage, antialias: true });
@@ -74,6 +93,7 @@ function block(size, pos, color) {
 
 function placeModel(parent, model, x, z) {
   const group = new THREE.Group();
+  group.userData.piece = model.id;
   group.position.set(x, 0, z);
   for (const part of model.meshes) {
     const geometry = part.shape === 'box' ? new THREE.BoxGeometry(...part.size) : new THREE.BufferGeometry();
@@ -98,11 +118,15 @@ function floor(width, depth) {
 function buildStreet() {
   const columns = Math.max(1, Math.ceil(models.length / 2));
   const length = columns * 5.2 + 1.8;
-  floor(length + 7, 18);
+  floor(length + .35, 12);
   world.add(block([length, .18, 2.3], [0, -.18, 0], 0x8a8d77));
   for (const side of [-1, 1]) {
     world.add(block([length, .21, 4.55], [0, -.115, side * 3.52], 0xe0d1af));
     world.add(block([length, .17, .17], [0, -.115, side * 1.16], 0xb7a98b));
+    for (let joint = 1; joint < columns * 3; joint++) {
+      const along = length * (joint / (columns * 3) - .5);
+      world.add(block([.018, .008, 4.5], [along, -.008, side * 3.52], 0xb7a98b));
+    }
   }
   for (let i = 0; i < columns * 3; i++) {
     const x = (i - (columns * 3 - 1) / 2) * 1.46;
@@ -114,12 +138,11 @@ function buildStreet() {
     world.add(block([w, .07, d], [x, -.035, z], z < 0 ? 0xc7b893 : 0xcbbe9e));
     placeModel(world, model, x, z);
   }
-  return { width: length, depth: 12, height: Math.max(1, ...models.map(m => m.height / 100)), angle: .21, elevation: .57 };
+  return { width: length, depth: 12, height: Math.max(1, ...models.map(m => m.height / 100)), angle: .47, elevation: .59 };
 }
 
 function buildProp(model) {
   const [width, depth] = model.footprint.map(n => 2 * n + .28);
-  floor(width + 4.7, depth + 4.7);
   world.add(block([width, .14, depth], [0, -.07, 0], 0xd4c39e));
   placeModel(world, model, 0, 0);
 
@@ -144,7 +167,7 @@ function buildProp(model) {
 // Fit the perspective view to the projected bounds of all displays. The camera
 // orientation is also the reset pose. Pad corners leave room for drag and zoom.
 function fitDistance() {
-  const target = new THREE.Vector3(frame.centerX ?? 0, frame.height * .42, frame.centerZ ?? 0);
+  const target = new THREE.Vector3(frame.centerX ?? 0, frame.height * (frame.centerX === undefined ? -.32 : .42), frame.centerZ ?? 0);
   const direction = new THREE.Vector3(
     Math.sin(frame.angle) * Math.cos(frame.elevation), Math.sin(frame.elevation),
     Math.cos(frame.angle) * Math.cos(frame.elevation),
@@ -241,6 +264,10 @@ function show() {
     else link.removeAttribute('aria-current');
   }
   heading.textContent = model?.title ?? 'Street scene';
+  byId('plate').textContent = model ? `Study ${model.id.toUpperCase()}` : 'Assembly table';
+  document.title = `${model?.title ?? 'A street in pieces'} — Prop Kit`;
+  byId('copy-status').textContent = '';
+  byId('manual-link').hidden = true;
   const titles = models.map(entry => entry.title).join(', ');
   streetButton.hidden = !id;
   mountButton.hidden = !hasSelection;
@@ -260,27 +287,41 @@ function show() {
     byId('stage-description').textContent = `Two rows of props beside one street. ${titles || 'The shelf is empty.'}`;
   }
   rebuild(model);
-  if (!renderer) say('3D is unavailable on this device. The shelf and prop details are still available.');
-  else if (!models.length) say('The shelf is empty.');
+  const paper = byId('paper-view');
+  if (!renderer && models.length) {
+    const pads = streetPositions(models.length);
+    paper.replaceChildren(drawing(model ? model.meshes : models.flatMap((piece, index) => piece.meshes.map(mesh => ({ ...mesh, position: mesh.position.map((value, axis) => value + (axis === 0 ? pads[index][0] : axis === 2 ? pads[index][1] : 0)) })))));
+    paper.hidden = false;
+  }
+  document.querySelector('.controls').hidden = !renderer || !models.length;
+  if (!models.length) say(entries.length ? 'The piece files could not be opened. Reload to try again.' : 'An empty street, ready for its first piece.');
   else if (id && !model) say('That prop is unavailable. Choose a prop from the shelf.');
   else if (models.length < entries.length) say('Some props could not be loaded.');
+  else if (!renderer) say('Paper view · 3D rotation is unavailable on this device.');
   else say('');
   if (pendingSelection) {
     pendingSelection = false;
-    heading.focus();
-    heading.scrollIntoView({ block: 'nearest' });
+    heading.focus({ preventScroll: true });
+    heading.closest('.viewer').scrollIntoView({ block: 'start' });
   }
 }
 
 function buildShelf() {
-  byId('shelf-count').textContent = `${models.length} ${models.length === 1 ? 'piece' : 'pieces'}`;
-  for (const [i, model] of models.entries()) {
+  shelf.setAttribute('aria-busy', 'false');
+  byId('shelf-note').textContent = models.length ? 'Select a study to see its construction.' : entries.length ? 'The catalogue could not be assembled.' : 'No pieces have landed yet. Choose an open slot to start the street.';
+  if (models.length) {
+    byId('inspect').href = `#${models[0].id}`;
+    byId('inspect').hidden = false;
+  }
+  byId('shelf-count').textContent = models.length < entries.length ? `${models.length} of ${entries.length} loaded` : `${models.length} ${models.length === 1 ? 'piece' : 'pieces'}`;
+  for (const model of models) {
     const li = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'shelf-item';
     link.href = `#${model.id}`;
     const swatch = document.createElement('span');
-    swatch.className = `swatch ${['amber', 'clay', 'leaf', 'plum'][i % 4]}`;
+    swatch.className = 'swatch';
+    swatch.append(drawing(model.meshes));
     swatch.setAttribute('aria-hidden', 'true');
     const text = document.createElement('span');
     text.className = 'item-text';
@@ -289,12 +330,18 @@ function buildShelf() {
     title.textContent = model.title;
     const detail = document.createElement('span');
     detail.className = 'item-meta';
-    detail.textContent = `${authorLine(model.author)} · ${model.footprint.join(' × ')} cells · ${model.height} cm`;
-    text.append(title, detail);
+    detail.textContent = authorLine(model.author);
+    const serial = document.createElement('span');
+    serial.className = 'serial';
+    serial.textContent = model.id.toUpperCase();
+    const numbers = document.createElement('span');
+    numbers.className = 'numbers';
+    numbers.textContent = `${model.height} cm · ${model.shapes} shapes · ${model.triangles} tris`;
+    text.append(serial, title, detail, numbers);
     const arrow = document.createElement('span');
     arrow.className = 'item-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
+    arrow.textContent = '→';
     link.append(swatch, text, arrow);
     link.addEventListener('click', event => {
       if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -318,13 +365,20 @@ async function fetchJson(path) {
 
 async function start() {
   try {
-    entries = registryEntries(await fetchJson('props/index.json'));
+    const index = await fetchJson('props/index.json');
+    if (!Array.isArray(index?.props)) throw new Error('Missing prop list');
+    entries = registryEntries(index);
+    if (index.props.length && !entries.length) throw new Error('Unreadable prop list');
     const files = await Promise.allSettled(entries.map(async entry => propToModel(await fetchJson(entry.file), entry)));
     models = files.flatMap(file => file.status === 'fulfilled' && file.value ? [file.value] : []);
     buildShelf();
+    pendingSelection = models.some(model => location.hash === `#${model.id}`);
     show();
     window.addEventListener('hashchange', show);
   } catch {
+    shelf.setAttribute('aria-busy', 'false');
+    document.querySelector('.controls').hidden = true;
+    byId('shelf-note').textContent = 'Reload to try opening the catalogue again.';
     byId('shelf-count').textContent = 'Unavailable';
     say('The prop index could not be loaded.');
   }
@@ -332,6 +386,22 @@ async function start() {
 
 new ResizeObserver(layout).observe(viewport);
 layout();
+let pointerStart;
+stage.addEventListener('pointerdown', event => {
+  pointerStart = event.isPrimary && event.button === 0 ? [event.clientX, event.clientY] : null;
+});
+stage.addEventListener('pointercancel', () => { pointerStart = null; });
+stage.addEventListener('pointerup', event => {
+  const start = pointerStart;
+  pointerStart = null;
+  if (!start || location.hash || !world || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return;
+  const bounds = stage.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(2 * (event.clientX - bounds.left) / bounds.width - 1, 1 - 2 * (event.clientY - bounds.top) / bounds.height), camera);
+  let hit = ray.intersectObjects(world.children, true)[0]?.object;
+  while (hit && !hit.userData.piece) hit = hit.parent;
+  if (hit) { pendingSelection = true; location.hash = hit.userData.piece; }
+});
 byId('turn-left').addEventListener('click', () => turn(-Math.PI / 8));
 byId('turn-right').addEventListener('click', () => turn(Math.PI / 8));
 byId('zoom-in').addEventListener('click', () => zoomTo(camera.position.distanceTo(orbit.target) * .8));
@@ -348,6 +418,27 @@ streetButton.addEventListener('click', () => {
   history.pushState(null, '', location.pathname + location.search);
   pendingSelection = true;
   show();
+});
+
+byId('inspect').addEventListener('click', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  pendingSelection = true;
+  if (location.hash === byId('inspect').hash) { event.preventDefault(); show(); }
+});
+byId('copy-link').addEventListener('click', async () => {
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (url === location.href) byId('copy-status').textContent = 'Link copied.';
+  } catch {
+    if (url !== location.href) return;
+    const field = byId('manual-link');
+    field.value = url;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    byId('copy-status').textContent = 'Select and copy this link.';
+  }
 });
 
 start();

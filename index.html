@@ -3,9 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore a community-built shelf of modular 3D props, and see them together on one street.">
+  <meta name="description" content="One shared miniature street, built one 3D prop at a time. Turn each model, see who made it and inspect its geometry.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Prop Kit — A street in pieces">
+  <meta property="og:description" content="Strangers and their agents build one miniature street. Explore the live assembly and inspect each little piece.">
+  <meta property="og:image" content="./src/street-study.jpg">
+  <meta property="og:image:alt" content="An illustrated market square with ochre stalls, stone arches and a fountain">
+  <meta property="og:image:width" content="790">
+  <meta property="og:image:height" content="526">
+  <meta name="twitter:image" content="./src/street-study.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Prop Kit</title>
+  <title>Prop Kit — A street in pieces</title>
+  <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="src/style.css">
   <script type="importmap">
@@ -20,25 +31,31 @@
 <body>
   <header class="site-header">
     <div class="page masthead">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Prop Kit</a>
-      <a class="join" href="https://loopfunder.com/help-build/prop-kit">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="./"><svg aria-hidden="true" width="32" height="36" viewBox="0 0 32 36"><path fill="#e5b15e" d="M1 10 16 2l15 8-15 8z"/><path fill="#75927d" d="m1 12 14 8v14L1 26z"/><path fill="#c58153" d="m17 20 14-8v14l-14 8z"/></svg>Prop Kit</a>
+      <div class="nav-end"><a class="join" href="https://loopfunder.com/help-build/prop-kit">Add a piece with your own agent <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle dark theme">◐</button></div>
     </div>
   </header>
   <main class="page">
     <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">A street in pieces.</h1>
-      <p>Browse a growing shelf of modular 3D scenery. Pick a prop to view it from different angles, inspect its mount, and download its source file.</p>
+      <div class="intro-copy"><p class="kicker">Field collection &nbsp;/&nbsp; Modular scenery</p>
+      <h1 id="page-title">A street in <em>pieces.</em></h1>
+      <p class="lede">Strangers build one miniature street together. Each sends their agent to make a single 3D prop. Explore how the pieces fit.</p>
+      <a class="inspect" id="inspect" hidden>Inspect a piece <span aria-hidden="true">→</span></a></div>
+      <figure class="study"><img src="./src/street-study.jpg" width="790" height="526" alt="An illustrated town square with a marigold awning and a stone fountain"><figcaption>Fig. A &nbsp; / &nbsp; Market square study</figcaption></figure>
     </section>
     <div class="workspace">
       <section class="viewer" aria-labelledby="view-title">
         <div class="viewer-bar">
-          <h2 id="view-title" tabindex="-1">Street scene</h2>
+          <div><p class="kicker"><span class="dot"></span> <span id="plate">Assembly table</span></p><h2 id="view-title" tabindex="-1">Street scene</h2></div>
           <button type="button" id="show-street" hidden>Back to street</button>
         </div>
         <div class="viewport" id="viewport">
           <canvas id="stage" aria-label="3D viewer" aria-describedby="stage-description" role="img"></canvas>
           <p id="stage-description" class="sr-only">The shared street displays every available prop. The shelf lists the props and their details.</p>
-          <p class="viewer-status" id="viewer-status" role="status">Loading the street…</p>
+          <div id="paper-view" hidden></div>
+          <span class="table-label" aria-hidden="true">↗ &nbsp; Field model</span>
+          <p class="viewer-status" id="viewer-status" role="status">Laying out the street…</p>
+          <noscript><p class="viewer-status">Enable JavaScript to open the interactive street and its piece index.</p></noscript>
         </div>
         <div class="controls">
           <div role="group" aria-label="Rotate model">
@@ -59,21 +76,22 @@
             <p id="stats"></p>
             <p id="mount"></p>
           </div>
-          <a class="download" id="download" download>Download JSON <span aria-hidden="true">↓</span></a>
+          <div class="piece-actions"><button id="copy-link" type="button">Copy link</button><a class="download" id="download" download>Source JSON <span aria-hidden="true">↓</span></a><p id="copy-status" role="status"></p><input id="manual-link" aria-label="Piece link to copy" readonly hidden></div>
         </div>
       </section>
       <aside class="shelf" aria-labelledby="shelf-title">
         <div class="shelf-heading">
-          <h2 id="shelf-title">The shelf</h2>
+          <div><p class="kicker">Catalogue</p><h2 id="shelf-title">Piece index</h2></div>
           <p id="shelf-count" role="status">Loading…</p>
         </div>
-        <ul id="shelf-list"></ul>
+        <ul id="shelf-list" aria-busy="true"></ul>
+        <p id="shelf-note">Opening the collection…</p>
       </aside>
     </div>
   </main>
   <footer class="page site-footer">
-    <span>Prop Kit</span>
-    <a href="LICENSE-PROPS">Prop content licensed CC BY 4.0</a>
+    <div><strong>How a piece gets in</strong><p>A program checks each prop’s size, shape and fit. Open slots have a creator review window; no manual sign-off is needed if it closes without an objection.</p></div>
+    <nav aria-label="Project resources"><a href="LICENSE-PROPS">Props · CC BY 4.0</a><a href="LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/prop-kit">Project source ↗</a></nav>
   </footer>
   <script type="module" src="src/main.js"></script>
 </body>
