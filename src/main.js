@@ -34,6 +34,7 @@ let models = [];
 let entries = [];
 let openSlots = [];
 let pendingSelection = false;
+let featuredId;
 const shelfLinks = new Map();
 const preference = matchMedia('(prefers-color-scheme: dark)');
 let chosenTheme;
@@ -43,7 +44,7 @@ function setTheme() {
   const dark = chosenTheme ? chosenTheme === 'dark' : preference.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   byId('theme').setAttribute('aria-pressed', String(dark));
-  scene.background = new THREE.Color(dark ? 0x314643 : 0xe4e8d9);
+  scene.background = new THREE.Color(dark ? 0x475e5b : 0xdce7dd);
   draw();
 }
 setTheme();
@@ -145,8 +146,8 @@ function buildStreet() {
 }
 
 function buildProp(model) {
-  const [width, depth] = model.footprint.map(n => 2 * n + .28);
-  world.add(block([width, .14, depth], [0, -.07, 0], 0xd4c39e));
+  const bounds = modelFrame(model.meshes);
+  world.add(block([bounds.width, .08, bounds.depth], [bounds.centerX, -.04, bounds.centerZ], 0x8e9f94));
   placeModel(world, model, 0, 0);
 
   const [x, y, z] = model.attachment.position.map(n => n / 100);
@@ -164,7 +165,7 @@ function buildProp(model) {
   marker.visible = false;
   world.add(marker);
 
-  return { ...modelFrame(model.meshes), height: model.height / 100 + .28, angle: .60, elevation: .45 };
+  return { ...bounds, height: model.height / 100 + .08, angle: .43, elevation: .28 };
 }
 
 // Fit the perspective view to the projected bounds of all displays. The camera
@@ -259,7 +260,7 @@ function itemStats(model) {
 }
 
 function show() {
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1) || featuredId;
   const model = models.find(entry => entry.id === id);
   const hasSelection = Boolean(model);
   for (const [key, link] of shelfLinks) {
@@ -272,7 +273,9 @@ function show() {
   byId('copy-status').textContent = '';
   byId('manual-link').hidden = true;
   const titles = models.map(entry => entry.title).join(', ');
-  streetButton.hidden = !id;
+  streetButton.hidden = !models.length || id === 'street';
+  byId('credit').hidden = !model;
+  byId('model-label').textContent = model ? `${model.height} cm high` : 'Field model';
   mountButton.hidden = !hasSelection;
   mountButton.textContent = 'Show mount';
   mountButton.setAttribute('aria-pressed', 'false');
@@ -299,7 +302,7 @@ function show() {
   }
   document.querySelector('.controls').hidden = !renderer || !models.length;
   if (!models.length) say(entries.length ? 'The piece files could not be opened. Reload to try again.' : 'An empty street, ready for its first piece.');
-  else if (id && !model) say('That prop is unavailable. Choose a prop from the shelf.');
+  else if (id && id !== 'street' && !model) say('That prop is unavailable. Choose a prop from the shelf.');
   else if (models.length < entries.length) say('Some props could not be loaded.');
   else if (!renderer) say('Paper view · 3D rotation is unavailable on this device.');
   else say('');
@@ -316,7 +319,8 @@ function buildShelf() {
   const rank = model => tiers.includes(model.tier) ? tiers.indexOf(model.tier) : tiers.length;
   const studies = [...models].sort((a, b) => rank(a) - rank(b));
   if (studies.length) {
-    byId('inspect').href = `#${studies[0].id}`;
+    featuredId = studies[0].id;
+    byId('inspect').href = `#${featuredId}`;
     byId('inspect').hidden = false;
   }
   byId('shelf-count').textContent = models.length < entries.length ? `${models.length} of ${entries.length} loaded` : `${models.length} ${models.length === 1 ? 'piece' : 'pieces'}`;
@@ -408,7 +412,7 @@ stage.addEventListener('pointercancel', () => { pointerStart = null; });
 stage.addEventListener('pointerup', event => {
   const start = pointerStart;
   pointerStart = null;
-  if (!start || location.hash || !world || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return;
+  if (!start || location.hash !== '#street' || !world || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return;
   const bounds = stage.getBoundingClientRect();
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(2 * (event.clientX - bounds.left) / bounds.width - 1, 1 - 2 * (event.clientY - bounds.top) / bounds.height), camera);
@@ -429,9 +433,8 @@ mountButton.addEventListener('click', () => {
   draw();
 });
 streetButton.addEventListener('click', () => {
-  history.pushState(null, '', location.pathname + location.search);
   pendingSelection = true;
-  show();
+  location.hash = 'street';
 });
 
 byId('inspect').addEventListener('click', event => {
@@ -440,12 +443,13 @@ byId('inspect').addEventListener('click', event => {
   if (location.hash === byId('inspect').hash) { event.preventDefault(); show(); }
 });
 byId('copy-link').addEventListener('click', async () => {
-  const url = location.href;
+  const current = location.href;
+  const url = location.hash ? current : new URL(`#${featuredId}`, current).href;
   try {
     await navigator.clipboard.writeText(url);
-    if (url === location.href) byId('copy-status').textContent = 'Link copied.';
+    if (current === location.href) byId('copy-status').textContent = 'Link copied.';
   } catch {
-    if (url !== location.href) return;
+    if (current !== location.href) return;
     const field = byId('manual-link');
     field.value = url;
     field.hidden = false;

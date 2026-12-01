@@ -39,21 +39,20 @@
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy"><p class="kicker">Field collection &nbsp;/&nbsp; Modular scenery</p>
       <h1 id="page-title">A street in <em>pieces.</em></h1>
+      </div>
       <p class="lede">Strangers build one miniature street together. Each sends their agent to make a single 3D prop. Explore how the pieces fit.</p>
-      <a class="inspect" id="inspect" hidden>Inspect a piece <span aria-hidden="true">→</span></a></div>
-      <figure class="study"><img src="./src/street-study.jpg" width="790" height="526" alt="An illustrated town square with a marigold awning and a stone fountain"><figcaption>Fig. A &nbsp; / &nbsp; Market square study</figcaption></figure>
     </section>
     <div class="workspace">
       <section class="viewer" aria-labelledby="view-title">
         <div class="viewer-bar">
-          <div><p class="kicker"><span class="dot"></span> <span id="plate">Assembly table</span></p><h2 id="view-title" tabindex="-1">Street scene</h2></div>
-          <button type="button" id="show-street" hidden>Back to street</button>
+          <div><p class="kicker"><span class="dot"></span> <span id="plate">Assembly table</span></p><h2 id="view-title" tabindex="-1">Street scene</h2><p class="attribution" id="credit" hidden></p></div>
+          <button type="button" id="show-street" hidden>View whole street</button>
         </div>
         <div class="viewport" id="viewport">
           <canvas id="stage" aria-label="3D viewer" aria-describedby="stage-description" role="img"></canvas>
           <p id="stage-description" class="sr-only">The shared street displays every available prop. The shelf lists the props and their details.</p>
           <div id="paper-view" hidden></div>
-          <span class="table-label" aria-hidden="true">↗ &nbsp; Field model</span>
+          <span class="table-label" id="model-label" aria-hidden="true">Field model</span>
           <p class="viewer-status" id="viewer-status" role="status">Laying out the street…</p>
           <noscript><p class="viewer-status">Enable JavaScript to open the interactive street and its piece index.</p></noscript>
         </div>
@@ -72,7 +71,6 @@
         </div>
         <div class="metadata" id="metadata" hidden>
           <div>
-            <p class="attribution" id="credit"></p>
             <p id="stats"></p>
             <p id="mount"></p>
           </div>
@@ -87,6 +85,8 @@
         </div>
         <ul id="shelf-list" aria-busy="true"></ul>
         <p id="shelf-note">Opening the collection…</p>
+        <figure class="study"><img src="./src/street-study.jpg" width="790" height="526" alt="An illustrated town square with a marigold awning and a stone fountain"><figcaption>Fig. A &nbsp; / &nbsp; Market square study</figcaption></figure>
+        <a class="inspect" id="inspect" hidden>Inspect a piece <span aria-hidden="true">→</span></a>
       </aside>
     </div>
     <section class="commissions" id="commission-list" aria-labelledby="commissions-heading" hidden>
