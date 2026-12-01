@@ -1,0 +1,21 @@
+{
+  "id": "k019",
+  "title": "First Pour Tea Table",
+  "attachment": { "name": "display-mount", "position": [-85, 118, -14] },
+  "primitives": [
+    { "shape": "box", "size": [26, 12, 74], "position": [-88, 0, 7], "color": "#909b91" },
+    { "shape": "box", "size": [26, 12, 74], "position": [48, 0, 0], "color": "#909b91" },
+    { "shape": "box", "size": [13, 64, 46], "position": [-88, 12, 5], "color": "#45675a" },
+    { "shape": "box", "size": [13, 64, 25], "position": [48, 12, -23], "color": "#45675a" },
+    { "shape": "box", "size": [214, 10, 82], "position": [-10, 76, 12], "color": "#e6d2aa" },
+    { "shape": "box", "size": [12, 24, 15], "position": [-101, 86, -18], "color": "#45675a" },
+    { "shape": "box", "size": [12, 24, 11], "position": [-48, 86, -24], "color": "#45675a" },
+    { "shape": "box", "size": [98, 8, 32], "position": [-64, 110, -17], "color": "#317d79" },
+    { "shape": "box", "size": [24, 4, 20], "position": [-36, 118, -14], "color": "#dca44e" },
+    { "shape": "box", "size": [13, 8, 13], "position": [-36, 122, -14], "color": "#e6d2aa" },
+    { "shape": "box", "size": [16, 4, 16], "position": [-36, 130, -14], "color": "#725362" },
+    { "shape": "box", "size": [13, 9, 13], "position": [-36, 134, -14], "color": "#e6d2aa" },
+    { "shape": "box", "size": [16, 3, 16], "position": [-36, 143, -14], "color": "#725362" },
+    { "shape": "box", "size": [18, 9, 16], "position": [-65, 118, -13], "color": "#dca44e" }
+  ]
+}
