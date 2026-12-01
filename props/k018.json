@@ -1,0 +1,21 @@
+{
+  "id": "k018",
+  "title": "Junction Map Desk",
+  "attachment": { "name": "display-mount", "position": [81, 114, -18] },
+  "primitives": [
+    { "shape": "box", "size": [43, 8, 63], "position": [-78, 0, 2], "color": "#263b3b" },
+    { "shape": "box", "size": [43, 8, 63], "position": [76, 0, 2], "color": "#263b3b" },
+    { "shape": "box", "size": [23, 30, 37], "position": [-78, 8, -2], "color": "#317d79" },
+    { "shape": "box", "size": [23, 30, 37], "position": [76, 8, -2], "color": "#317d79" },
+    { "shape": "box", "size": [184, 7, 52], "position": [-1, 38, 8], "color": "#dca44e" },
+    { "shape": "box", "size": [18, 37, 24], "position": [-78, 45, -5], "color": "#317d79" },
+    { "shape": "box", "size": [18, 37, 24], "position": [76, 45, -5], "color": "#317d79" },
+    { "shape": "box", "size": [214, 8, 68], "position": [-1, 82, -4], "color": "#45675a" },
+    { "shape": "box", "size": [144, 51, 8], "position": [-26, 90, -27], "color": "#263b3b" },
+    { "shape": "box", "size": [33, 24, 30], "position": [81, 90, -18], "color": "#dca44e" },
+    { "shape": "box", "size": [144, 4, 14], "position": [-26, 90, -16], "color": "#317d79" },
+    { "shape": "box", "size": [132, 42, 6], "position": [-26, 94, -20], "color": "#e6d2aa" },
+    { "shape": "box", "size": [5, 25, 2], "position": [-63, 94, -16], "color": "#b96546" },
+    { "shape": "box", "size": [80, 5, 2], "position": [-25, 119, -16], "color": "#b96546" }
+  ]
+}
