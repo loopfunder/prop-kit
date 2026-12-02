@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { authorLine, modelFrame, prismPositions, streetPositions } from './geometry.js';
+import { displayBox, modelFrame, prismPositions, streetPositions } from './geometry.js';
+import {makerProfile, shelfOrder} from './gallery.js';
+import {backdropTexture, contactTexture, studioEnvironment} from './studio.js';
 import { drawing } from './drawing.js';
 
 import {SLOT_COUNT, SLOT_ID, slotId} from './format.js';
@@ -8,7 +10,7 @@ import {activityStrip} from './activity-strip.js';
 import {StreetState, desk, interval, publishedStreet, pollStreet} from './live.js';
 import {player} from './player.js';
 import {presence} from './presence.js';
-import { claimUrl, how, renderSlots, showConstruction, tiers } from './catalogue.js';
+import { claimUrl, how, renderSlots, showConstruction } from './catalogue.js';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -23,14 +25,19 @@ const controlIds = ['turn-left', 'turn-right', 'zoom-in', 'zoom-out', 'reset-vie
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xeee5cf);
-scene.add(new THREE.HemisphereLight(0xfff7e6, 0x687661, 2.0));
-const sun = new THREE.DirectionalLight(0xffe4bb, 2.4);
-sun.position.set(5, 10, 6);
+scene.add(new THREE.HemisphereLight(0xfff7e6, 0x8c9594, 1.35));
+const sun = new THREE.DirectionalLight(0xffead2, 2.7);
+sun.position.set(-3.8, 7, 5.5);
+const rim = new THREE.DirectionalLight(0xe1ebff, 1.05);
+rim.position.set(4, 3.5, -5);
+scene.add(rim);
 scene.add(sun, sun.target);
 
 const camera = new THREE.PerspectiveCamera(37, 1, 0.05, 900);
 let renderer;
 let orbit;
+let contact, backdrop;
+let groundMaterial;
 let world;
 let marker;
 let frame;
@@ -86,6 +93,7 @@ function setTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   byId('theme').setAttribute('aria-pressed', String(dark));
   scene.background = new THREE.Color(dark ? 0x475e5b : 0xdce7dd);
+  groundMaterial?.color.set(dark ? 0x435252 : 0xccc7bc);
   draw();
 }
 setTheme();
@@ -103,12 +111,18 @@ try {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = .025;
-  sun.shadow.bias = -.00045;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.radius = 4;
+  sun.shadow.blurSamples = 8;
+  sun.shadow.normalBias = .004;
+  sun.shadow.bias = -.00018;
+  scene.environment = studioEnvironment(THREE, renderer).texture;
+  scene.environmentIntensity = .65;
+  contact = contactTexture(THREE);
+  backdrop = backdropTexture(THREE);
   orbit = new OrbitControls(camera, stage);
   orbit.enableDamping = false;
   orbit.enablePan = false;
@@ -144,12 +158,12 @@ function placeModel(parent, model, x, z) {
   group.userData.piece = model.id;
   group.position.set(x, 0, z);
   for (const part of model.meshes) {
-    const geometry = part.shape === 'box' ? new THREE.BoxGeometry(...part.size) : new THREE.BufferGeometry();
+    const geometry = part.shape === 'box' ? displayBox(THREE, part.size) : new THREE.BufferGeometry();
     if (part.shape === 'prism') {
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(prismPositions(...part.size), 3));
       geometry.computeVertexNormals();
     }
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: part.color, roughness: .78 }));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: part.color, roughness: .48, metalness: .08 }));
     mesh.position.set(...part.position);
     mesh.rotation.y = part.rotation;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -209,7 +223,20 @@ function buildStreet() {
 
 function buildProp(model) {
   const bounds = modelFrame(model.meshes);
-  world.add(block([bounds.width, .08, bounds.depth], [bounds.centerX, -.04, bounds.centerZ], 0x8e9f94));
+  groundMaterial = new THREE.MeshStandardMaterial({color: document.documentElement.dataset.theme === 'dark' ? 0x435252 : 0xccc7bc, map:backdrop, roughness: .95});
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMaterial);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -.004;
+  floor.receiveShadow = true;
+  world.add(floor);
+  for (const part of model.meshes) {
+    if (part.position[1] - part.size[1] / 2 > .001) continue;
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(part.size[0] * 1.52, part.size[2] * 1.52),
+      new THREE.MeshBasicMaterial({map: contact, transparent: true, depthWrite: false}));
+    shadow.rotation.set(-Math.PI / 2, 0, part.rotation);
+    shadow.position.set(part.position[0], -.002, part.position[2]);
+    world.add(shadow);
+  }
   placeModel(world, model, 0, 0);
 
   const [x, y, z] = model.attachment.position.map(n => n / 100);
@@ -227,13 +254,13 @@ function buildProp(model) {
   marker.visible = false;
   world.add(marker);
 
-  return { ...bounds, height: model.height / 100 + .08, angle: .43, elevation: .28 };
+  return { ...bounds, height: model.height / 100, angle: .32, elevation: .37 };
 }
 
 // Fit the perspective view to the projected bounds of all displays. The camera
 // orientation is also the reset pose. Pad corners leave room for drag and zoom.
 function fitDistance() {
-  const target = new THREE.Vector3(frame.centerX ?? 0, frame.height * (frame.centerX === undefined ? -.32 : .42), frame.centerZ ?? 0);
+  const target = new THREE.Vector3(frame.centerX ?? 0, frame.height * (frame.centerX === undefined ? -.32 : .47), frame.centerZ ?? 0);
   const direction = new THREE.Vector3(
     Math.sin(frame.angle) * Math.cos(frame.elevation), Math.sin(frame.elevation),
     Math.cos(frame.angle) * Math.cos(frame.elevation),
@@ -307,6 +334,7 @@ function rebuild(model, keepView) {
   }
   world = new THREE.Group();
   marker = null;
+  groundMaterial = null;
   frame = model ? buildProp(model) : buildStreet();
   const span = Math.max(frame.width, frame.depth, model ? 5 : 0) * .73;
   Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: span + 32 });
@@ -359,7 +387,7 @@ function show() {
   mountButton.setAttribute('aria-pressed', 'false');
   metadata.hidden = !hasSelection;
   if (model) {
-    byId('credit').textContent = authorLine(model.author);
+    credit(byId('credit'), model);
     showConstruction(byId('construction'), model);
     byId('stats').textContent = itemStats(model);
     byId('mount').textContent = `Mount ${model.attachment.name} at [${model.attachment.position.join(', ')}] cm`;
@@ -367,7 +395,7 @@ function show() {
     const gables = model.meshes.filter(mesh => mesh.shape === 'prism').length;
     const boxes = model.meshes.length - gables;
     byId('stage-description').textContent =
-      `3D view of ${model.title}. On a display platform, ${boxes} ${boxes === 1 ? 'box' : 'boxes'} and ${gables} ${gables === 1 ? 'gable' : 'gables'}. ${itemStats(model)}. ${byId('mount').textContent}.`;
+      `3D view of ${model.title}. The artwork contains ${boxes} ${boxes === 1 ? 'box' : 'boxes'} and ${gables} ${gables === 1 ? 'gable' : 'gables'}. ${itemStats(model)}. ${byId('mount').textContent}.`;
   } else {
     byId('stage-description').textContent = `Two rows of props beside one street. ${titles || 'The shelf is empty.'}`;
   }
@@ -400,15 +428,42 @@ function show() {
   }
 }
 
+function credit(container, model) {
+  const profile = makerProfile(model);
+  if (!profile) {
+    container.textContent = 'Maker unlisted';
+    return;
+  }
+  if (!profile.href) {
+    container.textContent = 'By ' + profile.name;
+    return;
+  }
+  const current = container.firstElementChild;
+  if (current?.getAttribute('href') === profile.href && current.textContent === profile.name) return;
+  const link = document.createElement('a');
+  link.href = profile.href;
+  link.textContent = profile.name;
+  container.replaceChildren('By ', link);
+}
+
+function acceptanceDate(id) {
+  const event = state.events.get(id);
+  return event?.kind === 'accepted' ? Date.parse(event.at) : 0;
+}
+
 function buildShelf() {
+  const early = byId('early-list');
+  const focused = document.activeElement.closest('.shelf-row');
+  const focusedLink = focused && document.activeElement.getAttribute('href');
   shelf.replaceChildren();
+  early.replaceChildren();
   shelfLinks.clear();
   byId('inspect').hidden = true;
   featuredId = undefined;
   shelf.setAttribute('aria-busy', 'false');
   byId('shelf-note').textContent = models.length ? 'Select a study to see its construction.' : entries.length ? 'The catalogue could not be assembled.' : 'No pieces have landed yet. Choose an open slot to start the street.';
-  const rank = model => tiers.includes(model.tier) ? tiers.indexOf(model.tier) : tiers.length;
-  const studies = [...models].sort((a, b) => rank(a) - rank(b));
+  const studies = shelfOrder(models, acceptanceDate);
+  byId('early-heading').hidden = !studies.some(model => model.edition?.early);
   if (studies.length) {
     featuredId = studies[0].id;
     byId('inspect').href = `#${featuredId}`;
@@ -418,6 +473,8 @@ function buildShelf() {
   byId('shelf-count').textContent = models.length < expected ? models.length + ' of ' + expected + ' loaded' : models.length + (models.length === 1 ? ' piece' : ' pieces');
   for (const model of studies) {
     const li = document.createElement('li');
+    li.className = 'shelf-row';
+    li.dataset.id = model.id;
     const link = document.createElement('a');
     link.className = 'shelf-item';
     link.href = `#${model.id}`;
@@ -432,14 +489,14 @@ function buildShelf() {
     title.textContent = model.title;
     const detail = document.createElement('span');
     detail.className = 'item-meta';
-    detail.textContent = authorLine(model.author);
+    credit(detail, model);
     const serial = document.createElement('span');
     serial.className = 'serial';
     serial.textContent = [model.id.toUpperCase(), model.tier].filter(Boolean).join(' / ');
     const numbers = document.createElement('span');
     numbers.className = 'numbers';
     numbers.textContent = `${model.height} cm · ${model.shapes} shapes · ${model.triangles} tris`;
-    text.append(serial, title, detail, numbers);
+    text.append(serial, title, numbers);
     const arrow = document.createElement('span');
     arrow.className = 'item-arrow';
     arrow.setAttribute('aria-hidden', 'true');
@@ -453,9 +510,12 @@ function buildShelf() {
         show();
       }
     });
-    li.append(link);
-    shelf.append(li);
+    li.append(link, detail);
+    (model.edition?.early ? early : shelf).append(li);
     shelfLinks.set(model.id, link);
+    if (focused?.dataset.id === model.id) {
+      [...li.querySelectorAll('a')].find(node => node.getAttribute('href') === focusedLink)?.focus({preventScroll:true});
+    }
   }
 }
 
@@ -615,7 +675,7 @@ function refresh() {
   const next = state.pieces(), ids = new Set(next.map(m=>m.id));
   if (lastIds && !replayFrame) for (const id of ids) if (!lastIds.has(id)) arrivals.set(id,performance.now());
   lastIds = ids; models = next;
-  const key = JSON.stringify([models,entries]);
+  const key = JSON.stringify([models,entries,models.map(m => acceptanceDate(m.id))]);
   const addresses = new Set([...listedOpen,...entries.map(e=>e.id)]);
   const rows = [...addresses].map(id => {
     const info = state.slot(id), kind = state.events.get(id)?.kind;

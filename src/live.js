@@ -1,3 +1,4 @@
+import {editionFor} from './gallery.js';
 import {registryEntries, propToModel} from './geometry.js';
 import {SLOT_COUNT, SLOT_ID} from './format.js';
 
@@ -48,8 +49,11 @@ export function publishedStreet(read = json) {
       if ((item.recheck || !item.model || stale(item.model)) && item.failures < 3) {
         item = {...item};
         try {
-          const next = propToModel(await read(entry.file, signal), entry);
+          const piece = await read(entry.file, signal);
+          const next = propToModel(piece, entry);
           if (!next) throw Error('Incomplete piece');
+          const edition = await editionFor(piece);
+          if (edition) next.edition = edition;
           item.model = next;
           item.recheck = false;
           item.failures = stale(next) ? item.failures + 1 : 0;

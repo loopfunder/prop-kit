@@ -1,15 +1,9 @@
 // Data-to-mesh descriptions, independent of the DOM and WebGL.
 import { MAX_SHAPES, PALETTE, SLOT_COUNT, SLOT_ID, TURNS } from './format.js';
 
-const AUTHOR = /^~?[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const colors = new Set(Object.values(PALETTE));
 const vec = (array, size, lo, hi) => Array.isArray(array) && array.length === size &&
   array.every(n => Number.isInteger(n) && n >= lo && n <= hi);
-
-export function authorLine(author) {
-  if (typeof author !== 'string' || author === 'unknown' || !AUTHOR.test(author)) return 'Author unavailable';
-  return author.startsWith('~') ? `By ${author.slice(1)}` : `By @${author}`;
-}
 
 export function registryEntries(index) {
   const entries = new Map();
@@ -89,4 +83,26 @@ export function prismPositions(width, height, depth) {
     [B, E, F], [B, F, C],
     [D, A, C], [D, C, F],
   ].flat(2);
+}
+
+// Round only the outer edge of the painted display mesh. Each broad face still
+// lies on its authored plane; even thin handles keep their full dimensions.
+export function displayBox(THREE, size) {
+  const geometry = new THREE.BoxGeometry(2, 2, 2, 5, 5, 5);
+  const radius = Math.min(.028, Math.min(...size) * .18);
+  const {position, normal} = geometry.attributes;
+  const point = new THREE.Vector3(), direction = new THREE.Vector3();
+  for (let index = 0; index < position.count; index++) {
+    point.fromBufferAttribute(position, index);
+    for (let axis = 0; axis < 3; axis++) {
+      const original = point.getComponent(axis);
+      direction.setComponent(axis, Math.sign(original) * Math.max(0, (Math.abs(original) - .2) / .8));
+      point.setComponent(axis, Math.sign(original) * (size[axis] / 2 - radius));
+    }
+    direction.normalize();
+    point.addScaledVector(direction, radius);
+    position.setXYZ(index, point.x, point.y, point.z);
+    normal.setXYZ(index, direction.x, direction.y, direction.z);
+  }
+  return geometry;
 }

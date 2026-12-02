@@ -104,6 +104,15 @@ for (const width of [375,1440]) {
     assert.match(await el('activity-list').innerText(),/Placed by ~pilot-builder/);
     await pin('k004').click(); await el('metadata').waitFor();
     assert.equal(await el('download').getAttribute('href'),'props/k004.json');
+    const maker = el('credit').locator('a');
+    await maker.focus();
+    const focusedMaker = await maker.elementHandle();
+    activity = {...pages[2],live:[{...pages[0].live[0],item_id:'k005'}]};
+    await refresh();
+    await page.waitForFunction(() => document.querySelector('#activity-list [data-id="k005"]')?.textContent.includes('Claimed'));
+    assert.ok(await focusedMaker.evaluate(node => node.isConnected && node === document.activeElement),
+      'The selected maker remains focused when another slot is claimed.');
+    await focusedMaker.dispose();
     await el('show-street').click();
     activity=pages[3]; await refresh(); await checkState('k004','open');
     published=base; activity=pages[4]; await refresh(); await checkState('k004','claimed');

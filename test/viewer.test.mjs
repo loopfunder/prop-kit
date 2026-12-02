@@ -33,15 +33,17 @@ test('the full registry publishes checked stats and attribution, in slot order',
 });
 
 test('viewer rejects mismatched or unsafe registry links and presents authors as text', async () => {
-  const { registryEntries, authorLine } = await needs('../src/geometry.js', 'registryEntries');
+  const { registryEntries } = await needs('../src/geometry.js', 'registryEntries');
   const good = { id: 'k003', file: 'props/k003.json', title: 'Example', author: '~alex', height: 12, shapes: 3, triangles: 32, footprint: [1, 1] };
   assert.deepEqual(registryEntries({ props: [
     { ...good, file: 'https://example.invalid/k003.json' }, good, good,
     { ...good, id: 'k004' }, { ...good, id: 'k999', file: 'props/k999.json' },
   ] }), [good]);
-  assert.equal(authorLine(good.author), 'By alex');
-  assert.equal(authorLine('tori'), 'By @tori');
-  assert.equal(authorLine('<html>'), 'Author unavailable');
+  const {makerProfile} = await import('../src/gallery.js');
+  assert.equal(makerProfile(good).name, '~alex');
+  assert.equal(makerProfile({author:'tori',edition:{github:'tori'}}).name, '@tori');
+  assert.deepEqual(makerProfile({author:'tori'}), {name:'tori',href:null});
+  assert.equal(makerProfile({author:'<html>'}), null);
 });
 
 test('mesh positions preserve bottom coordinates and prism winding', async () => {
@@ -84,8 +86,8 @@ test('the individual view frames the visible model even if its slot is much larg
   const { modelFrame } = await needs('../src/geometry.js', 'modelFrame');
   const center = modelFrame([{ shape: 'box', size: [2, 1, .5], position: [-1, .5, .3], rotation: Math.PI / 2 }]);
   assert.deepEqual(Object.values(center).map(n => Math.round(n * 100)), [95, 245, -100, 30]);
-  const { authorLine } = await needs('../src/geometry.js', 'authorLine');
-  assert.equal(authorLine({ toString: 7 }), 'Author unavailable');
+  const {makerProfile} = await import('../src/gallery.js');
+  assert.equal(makerProfile({author:{toString:7}}), null);
 });
 
 test('touch users can scroll through the canvas and tap the street button', () => {

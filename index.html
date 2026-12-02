@@ -75,7 +75,7 @@
         <section id="slot-detail" class="slot-detail" aria-label="Slot details" hidden>
           <img id="slot-picture" width="120" height="84" alt="">
           <div><p id="slot-tier" class="serial"></p><h3 id="slot-name" tabindex="-1"></h3>
-          <p id="slot-state"></p><p id="slot-summary"></p><p id="slot-how"></p><a id="slot-claim">Claim this spot</a></div>
+          <p id="slot-state"></p><p id="slot-summary"></p><p id="slot-check-status"><strong>Upcoming checker update.</strong> The current checker compares new work with accepted props. Comparisons with the three teaching models and checks on raised showcase outlines start after the desk briefs are refreshed and the updated checker is published.</p><p id="slot-how"></p><a id="slot-claim">Claim this spot</a><p id="slot-guide"><a href="https://github.com/loopfunder/prop-kit/blob/HEAD/docs/QUALITY.md">Read the quality guide</a></p></div>
         </section>
         <section id="replay-panel" class="world-panel" aria-label="Street replay" hidden>
           <div class="panel-bar"><h3>Street replay</h3><button id="back-live">Return to live</button></div>
@@ -99,7 +99,11 @@
           <div><p class="kicker">Catalogue</p><h2 id="shelf-title">Piece index</h2></div>
           <p id="shelf-count" role="status">Loading…</p>
         </div>
-        <ul id="shelf-list" aria-busy="true"></ul>
+        <div class="shelf-scroll">
+          <ul id="shelf-list" aria-busy="true"></ul>
+          <h3 id="early-heading" hidden>Early pieces</h3>
+          <ul id="early-list" aria-labelledby="early-heading"></ul>
+        </div>
         <p id="shelf-note">Opening the collection…</p>
         <figure class="study"><img src="./src/street-study.jpg" width="790" height="526" alt="An illustrated town square with a marigold awning and a stone fountain"><figcaption>Fig. A &nbsp; / &nbsp; Market square study</figcaption></figure>
         <a class="inspect" id="inspect" hidden>Inspect a piece <span aria-hidden="true">→</span></a>
@@ -124,6 +128,7 @@
         <div><h2 id="commissions-heading">Open shelf slots</h2><p id="slot-count" role="status"></p></div>
         <label for="tier-filter">Difficulty <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
       </div>
+      <p id="commission-check-status"><strong>Upcoming checker update.</strong> The current checker compares new work with accepted props. Comparisons with the three teaching models and checks on raised showcase outlines start after the desk briefs are refreshed and the updated checker is published. <a href="https://github.com/loopfunder/prop-kit/blob/HEAD/docs/QUALITY.md">Read the quality guide</a>.</p>
       <ul id="slot-list"></ul>
     </section>
   </main>

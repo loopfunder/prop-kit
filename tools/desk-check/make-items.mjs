@@ -48,7 +48,18 @@ function makeItem(number, title, tier, points, footprint, max_height, max_shapes
   const dimensions = footprint.map(n => n * 200).join(' × ');
   const quality = { ...qualityByTier[tier] };
   if (number === 1) quality.min_span = 55;
-  const summary = summaries[number - 1];
+  if (number >= 24) quality.profile = number === 32 ? 'tools' : number === 28 ? 'print' : 'shaped';
+  const earlierExhibits = {
+    30: '47b1bd07722e6780de3ce98f95f9581ed2bac5288dc54dd13fb757a94f24608c',
+    32: 'aae6b589bd2825bb6493c64a685c6ffe71536a930851b70408773bb16163f197',
+  };
+  if (earlierExhibits[number]) quality.previous_digest = earlierExhibits[number];
+  const studyRule = number > 3
+    ? `The checker measures construction and distance from accepted props. When the updated checker goes live (see the quality guide for its status), the k004, k014 and k024 teaching models are reserved. Compared with each, at least ${quality.min_distance}% of the cells occupied by either model must differ after alignment.`
+    : '';
+  const shapeRule = quality.profile === 'tools' ? 'That update also requires a shaped tool head and a box head on separate handles.' :
+    quality.profile ? 'That update also requires a raised detail with a visible gable or three narrowing box courses.' : '';
+  const summary = [summaries[number - 1], studyRule, shapeRule].filter(Boolean).join(' ');
   const needs = [
     `Fit the ${dimensions} cm plot and stay within ${max_height} cm of the ground.`,
     `Reach at least ${quality.min_span} cm across the substantial assembly, along x or z.`,
@@ -59,8 +70,15 @@ function makeItem(number, title, tier, points, footprint, max_height, max_shapes
     'Ground each part or support it on a box. Keep solid interiors apart.',
     `Reach ${quality.min_distance}% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules.`,
   ];
-  const brief = `${summary} This is a ${tier} shelf slot. ${needs.join(' ')} Read docs/QUALITY.md and docs/FORMAT.md. Add only ${slot_path} and title the pull request ${item_id}.`;
-  const acceptance = `Submit one UTF-8 JSON file of at most 32768 bytes at ${slot_path}. The ${tier} check requires the following. ${needs.join(' ')} Exact geometry copies also fail. Run node tools/desk-check/local.mjs ${slot_path} and look for ACCEPTED.`;
+  if (quality.profile) {
+    // Keep all construction requirements visible within the desk's eight short rows.
+    needs[0] = `Fit the ${dimensions} cm plot under ${max_height} cm tall. Span at least ${quality.min_span} cm along x or z.`;
+    needs[1] = quality.profile === 'tools'
+      ? 'When the updated checker goes live, show a shaped head and a box head on separate visible handles in one elevation.'
+      : 'When the updated checker goes live, give a raised working detail a visible gable or three narrowing box courses.';
+  }
+  const brief = `${summary} This is a ${tier} shelf slot. ${needs.join(' ')} Read docs/QUALITY.md and docs/FORMAT.md.${studyRule ? ' Find the guide at https://github.com/loopfunder/prop-kit/blob/HEAD/docs/QUALITY.md before submitting.' : ''} Add only ${slot_path} and title the pull request ${item_id}.`;
+  const acceptance = `Submit one UTF-8 JSON file of at most 32768 bytes at ${slot_path}. The ${tier} check requires the following. ${needs.join(' ')} Exact geometry copies also fail.${studyRule ? ' ' + studyRule : ''} Run node tools/desk-check/local.mjs ${slot_path} and look for ACCEPTED.`;
   const detail = {
     summary, tier, effort: effortByTier[tier],
     preview: `thumbs/${number <= 3 ? '' : 'slot-'}${item_id}.svg`, needs,

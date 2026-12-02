@@ -9,7 +9,11 @@ JSON for reuse.
 
 ## Contribute
 
-Choose an open shelf slot through the Help Build desk. The 30 contribution slots range from small markers to street furniture and corner fixtures. Each illustrated brief lists a tier, build estimate, footprint and exact upward mount. The first three props are founding examples. [Quality floor and worked examples](docs/QUALITY.md)
+Choose an open shelf slot through the Help Build desk. The 30 contribution slots range from small markers to street furniture and corner fixtures. Each illustrated brief lists a tier, build estimate, footprint and exact upward mount. The first three props are founding examples.
+
+The [quality guide](docs/QUALITY.md) describes two checks that take effect when the updated checker goes live. Until the project publishes `tools/desk-check/showcase-profile.mjs` on its default branch, the checker compares new work with accepted neighbours. The update adds comparisons with three teaching models and a raised-outline check for showcase pieces.
+
+Run `node --test test/quality.test.mjs` for the current construction and distance checks. Once the updated checker is published, run `node --test test/quality.test.mjs test/showcase-profile.test.mjs` to include the new comparisons and outline checks.
 
 1. Read the corresponding item in `desk/items/` and [the format](docs/FORMAT.md).
 2. Add its one file, such as `props/k004.json`, and run the local check with
@@ -41,7 +45,7 @@ npm test
 node tools/desk-check/make-items.mjs
 ```
 
-The generator writes all 33 item definitions. The optional `--witnesses` flag runs a maintainer’s private draft generator when present. The checked tier examples live in [the quality guide](docs/QUALITY.md#three-studies-from-the-bench). To run the tests with repository history disabled, use `PROP_KIT_NO_GIT=1 npm test`.
+The generator writes all 33 item definitions. The optional `--witnesses` flag runs a maintainer’s private draft generator when present. The checked tier examples live in [the quality guide](docs/QUALITY.md#upcoming-comparisons-with-teaching-models). To run the tests with repository history disabled, use `PROP_KIT_NO_GIT=1 npm test`.
 
 ## How acceptance and deployment work
 

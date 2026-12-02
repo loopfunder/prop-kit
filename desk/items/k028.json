@@ -1,8 +1,8 @@
 {
   "item_id": "k028",
   "title": "Print fair booth",
-  "brief": "Build a print fair booth with a display wall, a low print bin and an open browsing edge. Stagger the print frames to keep their faces visible from the lane. This is a showcase shelf slot. Fit the 400 × 400 cm plot and stay within 300 cm of the ground. Reach at least 150 cm across the substantial assembly, along x or z. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [108, 205, 20] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Read docs/QUALITY.md and docs/FORMAT.md. Add only props/k028.json and title the pull request k028.",
-  "acceptance": "Submit one UTF-8 JSON file of at most 32768 bytes at props/k028.json. The showcase check requires the following. Fit the 400 × 400 cm plot and stay within 300 cm of the ground. Reach at least 150 cm across the substantial assembly, along x or z. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [108, 205, 20] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Exact geometry copies also fail. Run node tools/desk-check/local.mjs props/k028.json and look for ACCEPTED.",
+  "brief": "Build a print fair booth with a display wall, a low print bin and an open browsing edge. Stagger the print frames to keep their faces visible from the lane. The checker measures construction and distance from accepted props. When the updated checker goes live (see the quality guide for its status), the k004, k014 and k024 teaching models are reserved. Compared with each, at least 28% of the cells occupied by either model must differ after alignment. That update also requires a raised detail with a visible gable or three narrowing box courses. This is a showcase shelf slot. Fit the 400 × 400 cm plot under 300 cm tall. Span at least 150 cm along x or z. When the updated checker goes live, give a raised working detail a visible gable or three narrowing box courses. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [108, 205, 20] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Read docs/QUALITY.md and docs/FORMAT.md. Find the guide at https://github.com/loopfunder/prop-kit/blob/HEAD/docs/QUALITY.md before submitting. Add only props/k028.json and title the pull request k028.",
+  "acceptance": "Submit one UTF-8 JSON file of at most 32768 bytes at props/k028.json. The showcase check requires the following. Fit the 400 × 400 cm plot under 300 cm tall. Span at least 150 cm along x or z. When the updated checker goes live, give a raised working detail a visible gable or three narrowing box courses. Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes. Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z. Use at least 5 palette colours on substantial parts. Leave an exposed box top for the sign-mount at [108, 205, 20] cm. Ground each part or support it on a box. Keep solid interiors apart. Reach 28% voxel distance from each neighbour, or its higher floor if it was accepted under the new rules. Exact geometry copies also fail. The checker measures construction and distance from accepted props. When the updated checker goes live (see the quality guide for its status), the k004, k014 and k024 teaching models are reserved. Compared with each, at least 28% of the cells occupied by either model must differ after alignment. Run node tools/desk-check/local.mjs props/k028.json and look for ACCEPTED.",
   "slot_path": "props/k028.json",
   "check_kind": "auto",
   "points": 6,
@@ -29,11 +29,12 @@
       "min_offsets": 4,
       "min_colors": 5,
       "min_distance": 28,
-      "min_span": 150
+      "min_span": 150,
+      "profile": "print"
     }
   },
   "detail": {
-    "summary": "Build a print fair booth with a display wall, a low print bin and an open browsing edge. Stagger the print frames to keep their faces visible from the lane.",
+    "summary": "Build a print fair booth with a display wall, a low print bin and an open browsing edge. Stagger the print frames to keep their faces visible from the lane. The checker measures construction and distance from accepted props. When the updated checker goes live (see the quality guide for its status), the k004, k014 and k024 teaching models are reserved. Compared with each, at least 28% of the cells occupied by either model must differ after alignment. That update also requires a raised detail with a visible gable or three narrowing box courses.",
     "tier": "showcase",
     "effort": {
       "minutes": 35,
@@ -42,8 +43,8 @@
     },
     "preview": "thumbs/slot-k028.svg",
     "needs": [
-      "Fit the 400 × 400 cm plot and stay within 300 cm of the ground.",
-      "Reach at least 150 cm across the substantial assembly, along x or z.",
+      "Fit the 400 × 400 cm plot under 300 cm tall. Span at least 150 cm along x or z.",
+      "When the updated checker goes live, give a raised working detail a visible gable or three narrowing box courses.",
       "Use 15+ substantial parts in 8+ profiles. Each is ≥3 cm in every dimension and ≥12 cm in one. Stay within 24 shapes.",
       "Set part bottoms on 5+ levels ≥6 cm apart and centres at 4+ positions ≥12 cm apart along x or z.",
       "Use at least 5 palette colours on substantial parts.",
