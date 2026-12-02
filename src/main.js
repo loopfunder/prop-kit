@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { authorLine, modelFrame, prismPositions, propToModel, registryEntries, streetPositions } from './geometry.js';
 import { drawing } from './drawing.js';
 
-import { renderSlots, showConstruction, thumbnail, tiers } from './catalogue.js';
+import { renderSlots, showConstruction, tiers } from './catalogue.js';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -331,7 +331,7 @@ function buildShelf() {
     link.href = `#${model.id}`;
     const swatch = document.createElement('span');
     swatch.className = 'swatch';
-    swatch.append(thumbnail('thumbs/' + model.id + '.svg', ''));
+    swatch.append(drawing(model.meshes));
     swatch.setAttribute('aria-hidden', 'true');
     const text = document.createElement('span');
     text.className = 'item-text';
