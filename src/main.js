@@ -7,7 +7,7 @@ import { drawing } from './drawing.js';
 
 import {SLOT_COUNT, SLOT_ID, slotId} from './format.js';
 import {activityStrip} from './activity-strip.js';
-import {StreetState, desk, interval, publishedStreet, pollStreet} from './live.js';
+import {StreetState, boardCounters, countLine, desk, interval, publishedStreet, pollStreet} from './live.js';
 import {player} from './player.js';
 import {presence} from './presence.js';
 import { claimUrl, how, renderSlots, showConstruction } from './catalogue.js';
@@ -77,7 +77,7 @@ function spot(id) {
   }
   const info = state.slot(id);
   if (info.state === 'open' && state.removed.has(id) && !briefs.has(id))
-    return {state:'reopening', label:'Removed · waiting for the published slot details'};
+    return {state:'reopening', label:'Reopened · waiting for the published slot details'};
   if (info.state === 'open' && entries.some(e => e.id === id) && !state.removed.has(id)) return {state:'unavailable',label:'Piece file unavailable'};
   return info;
 }
@@ -680,7 +680,7 @@ function refresh() {
   const rows = [...addresses].map(id => {
     const info = state.slot(id), kind = state.events.get(id)?.kind;
     let reopened;
-    if (info.state === 'open' && kind === 'removed') reopened = 'Removed · slot reopened';
+    // Removals stay out of the public feed: the spot simply reads as open again.
     if (info.state === 'open' && ['released','rejected'].includes(kind)) reopened = 'Slot reopened';
     return {id,title:titleOf(id),...info,reopened};
   });
@@ -694,6 +694,8 @@ function refresh() {
   if (!replayFrame && slotKey !== slotsKey) showSlots();
   publishedKey = key; worldKey = sceneKey; slotKey = slotsKey;
   updateStrip(rows);
+  const line = countLine(state.pieces(), state.desk);
+  if (byId('count-line').textContent !== line) byId('count-line').textContent = line;
   if (replayFrame) { if (dirty || !byId('replay-panel').dataset.ready) playback.update(); }
   else if (dirty) {
     byId('commission-list').hidden = false;
@@ -734,7 +736,12 @@ function watch() {
   void pollStreet(state,{
     signal:controller.signal,
     readPublished:()=>readPublished(controller.signal),
-    readActivity:cursor=>desk('activity',cursor,AbortSignal.any([controller.signal,AbortSignal.timeout(8000)])),
+    readActivity:async cursor=>{
+      const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]);
+      const [page, board] = await Promise.all([desk('activity',cursor,signal), desk('board','',signal).catch(()=>null)]);
+      state.desk = boardCounters(board);
+      return page;
+    },
     update:refresh,
     onError() {
       if (replayFrame && state.registryRetryAt === Infinity) playback.update();

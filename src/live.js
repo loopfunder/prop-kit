@@ -70,6 +70,24 @@ export function publishedStreet(read = json) {
   };
 }
 
+// Desk ticket numbers from the public board read; null when the read is missing or malformed.
+export function boardCounters(board) {
+  if (board?.project?.slug !== 'prop-kit' || !Array.isArray(board.items) || board.truncated) return null;
+  const {open, merged} = board.counters ?? {};
+  if (![open, merged].every(n => Number.isInteger(n) && n >= 0)) return null;
+  return {open, merged, tickets:board.items.length, ids:new Set(board.items.map(item => item?.item_id))};
+}
+
+// One honest count: founding props are published props that are not desk tickets; contributors' props and
+// the open and ticket numbers come only from the desk. Without the desk, no open or ticket numbers.
+export function countLine(pieces, desk) {
+  const founding = pieces.filter(p => desk ? !desk.ids.has(p.id) : Number(p.id.slice(1)) <= 3).length;
+  const props = n => n + (n === 1 ? ' prop' : ' props');
+  if (!desk) return props(pieces.length) + ' built · ' + founding + ' founding';
+  return props(founding + desk.merged) + ' built: ' + founding + ' founding, ' + desk.merged + ' by contributors · '
+    + desk.open + ' open of ' + desk.tickets + (desk.tickets === 1 ? ' shelf slot' : ' shelf slots');
+}
+
 const artwork = model => model ? JSON.stringify([model.meshes,model.attachment]) : null;
 
 export class StreetState {
@@ -79,6 +97,7 @@ export class StreetState {
   events = new Map();
   removed = new Map();
   observed = new Map();
+  desk = null;
   seq = -1;
   failures = 0;
   retryAt = 0;
@@ -173,6 +192,7 @@ export async function pollStreet(state, {readPublished, readActivity, update = (
     }).catch(() => {
       if (signal?.aborted) return;
       state.live.clear();
+      state.desk = null;
       state.retryAt = retryAfter(++state.failures, now);
       update();
     })

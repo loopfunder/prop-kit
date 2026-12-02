@@ -38,18 +38,38 @@ test('offline activity clears scaffolding, backs off and continues reading publi
   assert.equal(state.slot('k004').state,'built'); assert.equal(state.live.size,0);
 });
 
-test('replay sorts dates, removes only the old installation and finishes at the published world', () => {
+test('replay leaves the removed installation out, places the refill normally and finishes at the published world', () => {
   const dates = ['2026-12-01','2026-12-02','2026-12-03'];
   const plan = makeReplay([art,{id:'k001'}],[
     {item_id:'k004',accepted_at:dates[1],handle:'a-builder'},
     {item_id:'k004',accepted_at:dates[0],removed_at:dates[2],handle:'~former'}
   ]);
   assert.deepEqual([...plan.frame(0).visible.keys()],[]);
-  assert.deepEqual(plan.steps.map(s=>s.at),[null,...dates]);
-  assert.equal(plan.frame(2).visible.get('k004').historical,true);
-  assert.equal(plan.frame(3).visible.get('k004').historical,false);
-  assert.deepEqual([...plan.frame(4).visible.keys()].sort(),['k001','k004']);
-  assert.equal(plan.duration,1000);
+  assert.deepEqual(plan.steps.map(s=>s.at),[null,dates[1]]);
+  assert.ok(plan.steps.every(s=>!s.remove && s.installation.handle !== '~former'));
+  assert.deepEqual([...plan.frame(1).visible.keys()],['k001']);
+  assert.equal(plan.frame(1).end,false);
+  assert.deepEqual([...plan.frame(2).visible.keys()].sort(),['k001','k004']);
+  assert.equal(plan.duration,500);
+});
+
+test('the count line separates founding and contributors\' props and takes open and ticket numbers from the desk', async () => {
+  const {boardCounters,countLine} = await import('../src/live.js');
+  const pieces = ['k001','k002','k003','k015','k018'].map(id => ({id}));
+  const items = ['k015','k018','k019'].map((item_id,i) => ({item_id,state:i<2?'merged':'open'}));
+  const desk = boardCounters({project:{slug:'prop-kit'},items,counters:{open:1,merged:2}});
+  assert.equal(countLine(pieces,desk),'5 props built: 3 founding, 2 by contributors · 1 open of 3 shelf slots');
+  const ahead = boardCounters({project:{slug:'prop-kit'},items,counters:{open:0,merged:3}});
+  assert.match(countLine(pieces,ahead),/^6 props built: 3 founding, 3 by contributors/,'a merged ticket counts before its prop is published');
+  assert.equal(countLine(pieces,null),'5 props built · 3 founding','no open or ticket numbers without the desk');
+  assert.equal(boardCounters({project:{slug:'other'},items,counters:{open:1,merged:2}}),null);
+  assert.equal(boardCounters({project:{slug:'prop-kit'},items,counters:{open:1}}),null);
+});
+
+test('removal events stay out of the public feed and street labels', async () => {
+  const {readFileSync} = await import('node:fs');
+  const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /'Removed/);
 });
 
 test('presence uses the public callback shape, drops self, clamps points and leaves cleanly', async () => {
