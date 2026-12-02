@@ -1,0 +1,208 @@
+{
+  "recorded": {
+    "now": "2026-12-01T22:22:34.892735+00:00",
+    "cursor": "447",
+    "live": [],
+    "events": [
+      {
+        "seq": 353,
+        "at": "2026-12-01T22:05:56.171179+00:00",
+        "kind": "claimed",
+        "item_id": "k032",
+        "title": "Tool exchange booth",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 356,
+        "at": "2026-12-01T22:06:10.404643+00:00",
+        "kind": "submitted",
+        "item_id": "k032",
+        "title": "Tool exchange booth",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 363,
+        "at": "2026-12-01T22:06:46.113+00:00",
+        "kind": "accepted",
+        "item_id": "k032",
+        "title": "Tool exchange booth",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 366,
+        "at": "2026-12-01T22:06:50.702287+00:00",
+        "kind": "claimed",
+        "item_id": "k018",
+        "title": "Market map desk",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 369,
+        "at": "2026-12-01T22:06:58.656754+00:00",
+        "kind": "submitted",
+        "item_id": "k018",
+        "title": "Market map desk",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 372,
+        "at": "2026-12-01T22:07:31.036+00:00",
+        "kind": "accepted",
+        "item_id": "k018",
+        "title": "Market map desk",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 411,
+        "at": "2026-12-01T22:12:06.85175+00:00",
+        "kind": "claimed",
+        "item_id": "k030",
+        "title": "Tailor counter",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 414,
+        "at": "2026-12-01T22:12:15.196043+00:00",
+        "kind": "submitted",
+        "item_id": "k030",
+        "title": "Tailor counter",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 418,
+        "at": "2026-12-01T22:12:41.248+00:00",
+        "kind": "accepted",
+        "item_id": "k030",
+        "title": "Tailor counter",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 423,
+        "at": "2026-12-01T22:13:35.452276+00:00",
+        "kind": "claimed",
+        "item_id": "k019",
+        "title": "Tea service table",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 426,
+        "at": "2026-12-01T22:13:42.745014+00:00",
+        "kind": "submitted",
+        "item_id": "k019",
+        "title": "Tea service table",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 431,
+        "at": "2026-12-01T22:14:16.202+00:00",
+        "kind": "accepted",
+        "item_id": "k019",
+        "title": "Tea service table",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 441,
+        "at": "2026-12-01T22:15:03.076714+00:00",
+        "kind": "claimed",
+        "item_id": "k021",
+        "title": "Flower wrap table",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 444,
+        "at": "2026-12-01T22:15:10.124451+00:00",
+        "kind": "submitted",
+        "item_id": "k021",
+        "title": "Flower wrap table",
+        "handle": "msanchezgrice"
+      },
+      {
+        "seq": 447,
+        "at": "2026-12-01T22:15:35.939+00:00",
+        "kind": "accepted",
+        "item_id": "k021",
+        "title": "Flower wrap table",
+        "handle": "msanchezgrice"
+      }
+    ]
+  },
+  "transitions": [
+    {
+      "cursor": "91",
+      "live": [
+        {
+          "item_id": "k004",
+          "state": "claimed",
+          "title": "Wayfinding bollard",
+          "handle": "~pilot-builder",
+          "since": "2026-12-01T18:00:00Z"
+        }
+      ],
+      "events": []
+    },
+    {
+      "cursor": "94",
+      "live": [
+        {
+          "item_id": "k004",
+          "state": "submitted",
+          "title": "Wayfinding bollard",
+          "handle": "~pilot-builder",
+          "since": "2026-12-01T18:06:00Z"
+        }
+      ],
+      "events": []
+    },
+    {
+      "cursor": "97",
+      "live": [],
+      "events": [
+        {
+          "seq": 97,
+          "at": "2026-12-01T18:08:26.661+00:00",
+          "kind": "accepted",
+          "item_id": "k004",
+          "title": "Wayfinding bollard",
+          "handle": "~pilot-builder"
+        }
+      ]
+    },
+    {
+      "cursor": "99",
+      "live": [],
+      "events": [
+        {
+          "seq": 99,
+          "at": "2026-12-01T18:09:22.710143+00:00",
+          "kind": "removed",
+          "item_id": "k004",
+          "title": "Wayfinding bollard",
+          "handle": "~pilot-builder"
+        }
+      ]
+    },
+    {
+      "cursor": "100",
+      "live": [
+        {
+          "item_id": "k004",
+          "state": "claimed",
+          "handle": "a-builder"
+        }
+      ],
+      "events": []
+    },
+    {
+      "cursor": "101",
+      "live": [],
+      "events": [
+        {
+          "seq": 101,
+          "kind": "released",
+          "item_id": "k004",
+          "handle": "a-builder"
+        }
+      ]
+    }
+  ]
+}

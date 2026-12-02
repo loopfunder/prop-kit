@@ -14,7 +14,7 @@
   <meta name="twitter:image" content="./src/street-study.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://loopfunder.com/js/world-presence.js 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self'; connect-src 'self' https://loopfunder.com/api/desk; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Prop Kit — A street in pieces</title>
   <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
@@ -52,6 +52,9 @@
           <canvas id="stage" aria-label="3D viewer" aria-describedby="stage-description" role="img"></canvas>
           <p id="stage-description" class="sr-only">The shared street displays every available prop. The shelf lists the props and their details.</p>
           <div id="paper-view" hidden></div>
+          <div id="pins" role="group" aria-label="Street spots"></div>
+          <div id="visitors" aria-hidden="true"></div>
+          <output id="spot-tip" hidden></output>
           <span class="table-label" id="model-label" aria-hidden="true">Field model</span>
           <p class="viewer-status" id="viewer-status" role="status">Laying out the street…</p>
           <noscript><p class="viewer-status">Enable JavaScript to open the interactive street and its piece index.</p></noscript>
@@ -69,6 +72,19 @@
           <button type="button" id="toggle-socket" aria-pressed="false" disabled hidden>Show mount</button>
           <span class="orbit-help">Drag to orbit · Scroll to zoom</span>
         </div>
+        <section id="slot-detail" class="slot-detail" aria-label="Slot details" hidden>
+          <img id="slot-picture" width="120" height="84" alt="">
+          <div><p id="slot-tier" class="serial"></p><h3 id="slot-name" tabindex="-1"></h3>
+          <p id="slot-state"></p><p id="slot-summary"></p><p id="slot-how"></p><a id="slot-claim">Claim this spot</a></div>
+        </section>
+        <section id="replay-panel" class="world-panel" aria-label="Street replay" hidden>
+          <div class="panel-bar"><h3>Street replay</h3><button id="back-live">Return to live</button></div>
+          <p><span id="replay-date"></span> · <span id="replay-count"></span></p>
+          <p id="replay-event"></p>
+          <label class="scrub">Replay position <input id="scrub" type="range" min="0" max="0" value="0" disabled></label>
+          <button id="play" disabled>Play</button>
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+        </section>
         <div class="metadata" id="metadata" hidden>
           <div>
             <p id="stats"></p>
@@ -89,6 +105,20 @@
         <a class="inspect" id="inspect" hidden>Inspect a piece <span aria-hidden="true">→</span></a>
       </aside>
     </div>
+        <nav class="street-nav" aria-label="Street controls">
+          <label>Explore building spots <select id="street-block"></select></label>
+          <a id="replay-link" href="?replay=1">Replay</a>
+          <button id="people" type="button" aria-pressed="false">Show visitors</button>
+          <span id="people-count"></span>
+        </nav>
+        <section id="happening" class="world-panel" aria-labelledby="now-title">
+          <h3 id="now-title">Happening now</h3><ul id="activity-list"></ul>
+          <p class="sr-only" id="changes" aria-live="polite" aria-atomic="true"></p>
+        </section>
+    <details class="street-film">
+      <summary>Watch the original street film</summary>
+      <video controls playsinline preload="none" poster="./shots/replay.jpg" aria-label="Prop Kit street film" src="./shots/replay.webm"></video>
+    </details>
     <section class="commissions" id="commission-list" aria-labelledby="commissions-heading" hidden>
       <div class="commission-heading">
         <div><h2 id="commissions-heading">Open shelf slots</h2><p id="slot-count" role="status"></p></div>
@@ -98,7 +128,7 @@
     </section>
   </main>
   <footer class="page site-footer">
-    <div><strong>Your name beside a prop on the shelf</strong><p>Prop Kit shows your public handle beside the accepted prop that visitors can inspect on the shelf and in the shared street scene. The credit stays with that prop and appears on your contributor page.</p></div>
+    <div><strong>Your name beside a prop on the shelf</strong><p>Your public handle appears beside your prop on the shelf and in the shared street scene. Your contributor page lists the same prop.</p></div>
     <nav aria-label="Project resources"><a href="LICENSE-PROPS">Props · CC BY 4.0</a><a href="LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/prop-kit">Project source ↗</a></nav>
   </footer>
   <script type="module" src="src/main.js"></script>

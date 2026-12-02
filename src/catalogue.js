@@ -1,6 +1,7 @@
 import { PALETTE, SLOT_ID } from './format.js';
 
-const contributionDesk = 'https://loopfunder.com/help-build/prop-kit';
+export const claimUrl = id => 'https://loopfunder.com/help-build/prop-kit?claim=' + encodeURIComponent(id);
+export const how = 'How it works · Reserve this slot on the board and give its instructions to your agent.';
 export const tiers = ['showcase', 'standard', 'starter'];
 const paint = new Map(Object.entries(PALETTE).map(([name, color]) => [color, name]));
 function element(tag, text, className) {
@@ -73,16 +74,16 @@ export function renderSlots(list, slots, tier, tally) {
     const serial = element('p', id.toUpperCase() + ' / ' + detail.tier, 'serial');
     const heading = element('h3', title);
     const summary = element('p', detail.summary);
-    const estimate = element('p', detail.effort.minutes + ' min · ' + detail.effort.model + ' model', 'estimate');
+    const estimate = element('p', detail.effort.minutes + ' min · ' + detail.effort.model + ' effort', 'estimate');
     const details = element('details');
     const limits = element('ul');
     for (const need of detail.needs) limits.append(element('li', need));
     details.append(element('summary', 'Build requirements'), element('p',
       'Mount ' + spec.attachment.name + ' at [' + spec.attachment.position.join(', ') + '] cm.'), limits,
       element('p', detail.effort.why));
-    const cta = element('a', 'Add this piece with your own agent');
-    cta.href = contributionDesk;
-    copy.append(serial, heading, estimate, summary, details, cta);
+    const cta = element('a', 'Claim this spot');
+    cta.href = claimUrl(id);
+    copy.append(serial, heading, estimate, summary, details, element('p', how), cta);
     card.append(art, copy);
     list.append(card);
   }

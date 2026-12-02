@@ -60,3 +60,25 @@ and give the desk app its existing branch and merge permissions.
 
 Code is [Apache 2.0](LICENSE). Prop JSON is [CC BY 4.0](LICENSE-PROPS).
 See [NOTICE](NOTICE) for attribution and the vendored renderer's licence.
+
+## Watch the street being built
+
+Below the piece index, choose a block under **Explore building spots**. Select a marker with a click, Enter or Space. **Claim this spot** opens the matching board card. The existing **View whole street** control opens the installed pieces together. **Happening now** lists work in progress and recent placements.
+
+**Replay** or `?replay=1` opens the street history. Pause, move through the dates with the slider, change speed or return to live. An outline represents a former piece whose model is no longer published. If the history is unavailable, replay shows the published pieces without dates. Reduced motion starts replay paused and visitor markers hidden.
+
+The viewer reads the project's public activity every 15 seconds while visible. The published index supplies slot briefs, credits and model paths. Each source backs off independently and stops after three consecutive failures. Reloading starts a new attempt. The optional presence module shares anonymous focus coordinates until the page is hidden, replay begins or the visitor chooses **Hide visitors**.
+
+With an existing Playwright installation and headless Chromium, run the local interaction checks at both widths:
+
+```sh
+node tools/verify-viewer-browser.mjs
+```
+
+The checks intercept all requests. The optional sharing export uses the same installed browser plus FFmpeg. It keeps the original film and poster at `shots/replay.webm` and `shots/replay.jpg`. To render the current public edition and timeline to `shots/build-history.webm` and `shots/build-history.jpg`, run:
+
+```sh
+node tools/make-replay.mjs --published-data
+```
+
+Omit `--published-data` to render the local registry in published order without any external requests. Both tools accept `--browser=/absolute/path/to/chromium` and `--single-process`.

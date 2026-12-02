@@ -33,10 +33,11 @@ test('open-slot cards sort by tier, filter, and expose the complete brief and de
   renderSlots(list, slots, 'standard', tally);
   assert.equal(tally.textContent, '1 slot');
   assert.equal(list.find('img')[0].src, slots[1].detail.preview);
-  assert.equal(list.find('a')[0].href, 'https://loopfunder.com/help-build/prop-kit');
+  assert.equal(list.find('a')[0].href, 'https://loopfunder.com/help-build/prop-kit?claim=k005');
+  assert.equal(list.find('a')[0].textContent, 'Claim this spot');
   assert.deepEqual(list.find('details')[0].find('li').map(n => n.textContent), slots[1].detail.needs);
   assert.ok(list.find('p').some(n => n.textContent === slots[1].detail.summary));
-  assert.ok(list.find('p').some(n => n.textContent.includes('12 min · standard model')));
+  assert.ok(list.find('p').some(n => n.textContent === '12 min · standard effort'));
   renderSlots(list, [], 'all', tally);
   assert.equal(tally.textContent, '0 slots');
 });
