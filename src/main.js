@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { displayBox, modelFrame, prismPositions, streetPositions } from './geometry.js';
+import { displayBox, modelFrame, streetPositions } from './geometry.js';
 import {makerProfile, shelfOrder} from './gallery.js';
-import {backdropTexture, contactTexture, studioEnvironment} from './studio.js';
+import {backdropTexture, contactTexture, reliefTextures, studioEnvironment} from './studio.js';
+import {contactSheet, finishedParts, mergeFlat} from './finish.js';
 import { drawing } from './drawing.js';
 
 import {SLOT_COUNT, SLOT_ID, slotId} from './format.js';
@@ -36,7 +37,7 @@ scene.add(sun, sun.target);
 const camera = new THREE.PerspectiveCamera(37, 1, 0.05, 900);
 let renderer;
 let orbit;
-let contact, backdrop;
+let contact, backdrop, relief;
 let groundMaterial;
 let world;
 let marker;
@@ -123,6 +124,7 @@ try {
   scene.environmentIntensity = .65;
   contact = contactTexture(THREE);
   backdrop = backdropTexture(THREE);
+  relief = reliefTextures(THREE);
   orbit = new OrbitControls(camera, stage);
   orbit.enableDamping = false;
   orbit.enablePan = false;
@@ -147,8 +149,22 @@ function say(message) {
 }
 
 function block(size, pos, color) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({ color, roughness: .82 }));
+  const mesh = new THREE.Mesh(displayBox(THREE, size), new THREE.MeshStandardMaterial({ color, roughness: .82 }));
   mesh.position.set(...pos);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+
+// One draw call per finish: the paint rides in vertex colours, the finish
+// sets roughness, metal and surface relief. Each piece keeps its own
+// materials so an arriving piece can glow on its own.
+function finishMesh({finish, geometry}, options = {}) {
+  const material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: options.roughness ?? finish.roughness,
+    metalness: finish.metalness});
+  const bump = options.bump ?? finish.bump;
+  if (bump) Object.assign(material, {bumpMap: relief[finish.relief], bumpScale: bump});
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = options.cast ?? true;
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -157,51 +173,57 @@ function placeModel(parent, model, x, z) {
   const group = new THREE.Group();
   group.userData.piece = model.id;
   group.position.set(x, 0, z);
-  for (const part of model.meshes) {
-    const geometry = part.shape === 'box' ? displayBox(THREE, part.size) : new THREE.BufferGeometry();
-    if (part.shape === 'prism') {
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(prismPositions(...part.size), 3));
-      geometry.computeVertexNormals();
-    }
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: part.color, roughness: .48, metalness: .08 }));
-    mesh.position.set(...part.position);
-    mesh.rotation.y = part.rotation;
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-  }
+  for (const finished of finishedParts(THREE, model.meshes)) group.add(finishMesh(finished));
   parent.add(group);
 }
 
-function floor(width, depth) {
-  const ground = block([width, .1, depth], [0, -.32, 0], 0xd7c49c);
-  world.add(ground);
+function contactShade(geometry) {
+  if (!geometry) return;
+  world.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({map: contact, transparent: true, depthWrite: false})));
+}
+
+// Slabs of the assembly table merge into one surface; pads stay their own
+// sheet so a tap still finds the spot it landed on.
+function slabs(list, options) {
+  const merged = finishedParts(THREE, list.map(([size, position, color]) => ({shape: 'box', size, position, color})), {shade: () => 1});
+  return merged.map(part => finishMesh(part, options));
 }
 
 function buildStreet() {
   const columns = blockNumber === installedStreet ? Math.max(1, Math.ceil(models.length / 2)) : blockNumber === -1 ? Math.ceil(SLOT_COUNT/2) : perBlock / 2;
   const length = columns * 5.2 + 1.8;
-  floor(length + .35, 12);
-  world.add(block([length, .18, 2.3], [0, -.18, 0], 0x8a8d77));
+  for (const mesh of slabs([[[length + .35, .1, 12], [0, -.32, 0], 0xd7c49c]], {bump: 0, roughness: .82})) world.add(mesh);
+  const table = [[[length, .18, 2.3], [0, -.18, 0], 0x8a8d77]];
   for (const side of [-1, 1]) {
-    world.add(block([length, .21, 4.55], [0, -.115, side * 3.52], 0xe0d1af));
-    world.add(block([length, .17, .17], [0, -.115, side * 1.16], 0xb7a98b));
+    table.push([[length, .21, 4.55], [0, -.115, side * 3.52], 0xe0d1af], [[length, .17, .17], [0, -.115, side * 1.16], 0xb7a98b]);
     for (let joint = 1; joint < columns * 3; joint++) {
       const along = length * (joint / (columns * 3) - .5);
-      world.add(block([.018, .008, 4.5], [along, -.008, side * 3.52], 0xb7a98b));
+      table.push([[.018, .008, 4.5], [along, -.008, side * 3.52], 0xb7a98b]);
     }
   }
   for (let i = 0; i < columns * 3; i++) {
     const x = (i - (columns * 3 - 1) / 2) * 1.46;
-    world.add(block([.62, .011, .075], [x, -.085, 0], 0xf0d6a0));
+    table.push([[.62, .011, .075], [x, -.085, 0], 0xf0d6a0]);
   }
+  for (const mesh of slabs(table, {bump: 0, roughness: .82, cast: false})) world.add(mesh);
+  // The table rests on an unseen floor that only takes its shadow.
+  const rest = new THREE.Mesh(new THREE.PlaneGeometry(length + 3, 15), new THREE.ShadowMaterial({color: 0x1f2a22, opacity: .16}));
+  rest.rotation.x = -Math.PI / 2;
+  rest.position.y = -.372;
+  rest.receiveShadow = true;
+  world.add(rest);
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(length * 1.08, 13.6), new THREE.MeshBasicMaterial({map: contact, transparent: true, depthWrite: false, opacity: .8}));
+  under.rotation.x = -Math.PI / 2;
+  under.position.y = -.371;
+  world.add(under);
+  const padList = [], pads = [], contacts = [];
   for (const id of lots()) {
     const [east,z] = displayAddress(id), x = east - blockCenter();
     const info = spot(id), model = models.find(m => m.id === id);
     const footprint = model?.footprint || briefs.get(id)?.spec.footprint || [1,1];
     const [w,d] = footprint.map(n => n * 2);
-    const pad = block([w,.07,d],[x,-.035,z], info.state === 'historical' ? 0x9e9e88 : z < 0 ? 0xc7b893 : 0xcbbe9e);
-    pad.userData.piece = id;
-    world.add(pad);
+    padList.push([[w,.07,d],[x,-.035,z], info.state === 'historical' ? 0x9e9e88 : z < 0 ? 0xc7b893 : 0xcbbe9e]);
+    pads.push({id, x, z, w, d});
     if (['submitted','checked','agreeing'].includes(info.state)) {
       const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dz])=>new THREE.Vector3(x+dx*w/2,.04,z+dz*d/2));
       const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners),new THREE.LineBasicMaterial({color:0x8b4c20,transparent:true}));
@@ -210,6 +232,8 @@ function buildStreet() {
     }
     if (info.state === 'built' && model) {
       placeModel(world,model,x,z);
+      const sheet = contactSheet(THREE, model.meshes, [x, z], .002);
+      if (sheet) contacts.push(sheet);
     } else if (['claimed','submitted','checked','agreeing','accepted','historical'].includes(info.state)) {
       const scaffold = new THREE.Group();
       scaffold.userData.piece = id;
@@ -218,6 +242,11 @@ function buildStreet() {
       world.add(scaffold);
     }
   }
+  if (padList.length) for (const mesh of slabs(padList, {bump: 0, roughness: .82, cast: false})) {
+    mesh.userData.pads = pads;
+    world.add(mesh);
+  }
+  if (contacts.length) contactShade(mergeFlat(THREE, contacts));
   return { width: length, depth: 12, height: Math.max(1, ...models.map(m => m.height / 100)), angle: .47, elevation: .59 };
 }
 
@@ -229,14 +258,7 @@ function buildProp(model) {
   floor.position.y = -.004;
   floor.receiveShadow = true;
   world.add(floor);
-  for (const part of model.meshes) {
-    if (part.position[1] - part.size[1] / 2 > .001) continue;
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(part.size[0] * 1.52, part.size[2] * 1.52),
-      new THREE.MeshBasicMaterial({map: contact, transparent: true, depthWrite: false}));
-    shadow.rotation.set(-Math.PI / 2, 0, part.rotation);
-    shadow.position.set(part.position[0], -.002, part.position[2]);
-    world.add(shadow);
-  }
+  contactShade(contactSheet(THREE, model.meshes, [0, 0], -.002));
   placeModel(world, model, 0, 0);
 
   const [x, y, z] = model.attachment.position.map(n => n / 100);
@@ -811,7 +833,10 @@ stage.addEventListener('pointerup', event => {
   const bounds = stage.getBoundingClientRect();
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(2 * (event.clientX - bounds.left) / bounds.width - 1, 1 - 2 * (event.clientY - bounds.top) / bounds.height), camera);
-  let hit = ray.intersectObjects(world.children, true)[0]?.object;
+  const first = ray.intersectObjects(world.children, true)[0];
+  let hit = first?.object;
+  const pad = hit?.userData.pads?.find(p => Math.abs(first.point.x - p.x) <= p.w / 2 && Math.abs(first.point.z - p.z) <= p.d / 2);
+  if (pad) return selectSpot(pad.id);
   while (hit && !hit.userData.piece) hit = hit.parent;
   if (hit) selectSpot(hit.userData.piece);
 });

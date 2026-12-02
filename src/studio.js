@@ -59,3 +59,45 @@ export function backdropTexture(THREE) {
   texture.offset.set(-10.5,-10.5);
   return texture;
 }
+
+// Small tiling relief maps for the finishes: timber grain along U, a fine
+// mineral speckle and a cloth weave. Height only; paint stays in the model.
+export function reliefTextures(THREE) {
+  const size = 128;
+  let seed = 41;
+  const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+  const lattice = Array.from({length: 64 * 64}, random);
+  // Value noise that repeats every px by py cells, so each map tiles.
+  const smooth = (x, y, px, py) => {
+    const [ix, iy] = [Math.floor(x), Math.floor(y)];
+    const [fx, fy] = [x - ix, y - iy].map(t => t * t * (3 - 2 * t));
+    const at = (i, j) => lattice[(((j % py) + py) % py) * 64 + (((i % px) + px) % px)];
+    const top = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * fx;
+    const bottom = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * fx;
+    return top + (bottom - top) * fy;
+  };
+  const make = height => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    const image = context.createImageData(size, size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const value = Math.max(0, Math.min(255, Math.round(128 + 127 * height(x / size, y / size))));
+      const i = 4 * (y * size + x);
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = value;
+      image.data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 4;
+    return texture;
+  };
+  return {
+    // Rings stretched along U, lightly warped, with fine fibre.
+    grain: make((u, v) => .55 * Math.sin(2 * Math.PI * (8 * v + .9 * smooth(u * 2, v * 16, 2, 16) + .25 * smooth(u * 4, v * 4, 4, 4))) +
+      .35 * (smooth(u * 4, v * 64, 4, 64) - .5)),
+    speckle: make((u, v) => 1.1 * (smooth(u * 16, v * 16, 16, 16) - .5) + .9 * (random() - .5)),
+    weave: make((u, v) => .45 * Math.sin(2 * Math.PI * 16 * u) * Math.sin(2 * Math.PI * 16 * v) + .3 * (random() - .5)),
+  };
+}
