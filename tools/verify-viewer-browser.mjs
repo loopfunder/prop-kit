@@ -52,6 +52,12 @@ for (const width of [375,1440]) {
       if (u.pathname==='/js/world-presence.js' && noPresence) return route.abort();
       if (u.pathname==='/js/world-presence.js') return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:fakePresence});
       assert.equal(u.pathname,'/api/desk'); assert.equal(u.searchParams.get('project'),'prop-kit');
+      if (u.searchParams.get('action') === 'board') {
+        if (offline) return route.abort();
+        const items = openSlots.map(slot => ({item_id:slot.id}));
+        const open = published.openSlots.length;
+        return json({project:{slug:'prop-kit'},items,counters:{open,merged:items.length - open}});
+      }
       if (u.searchParams.get('action')==='timeline') {timelineReads++;return noHistory ? route.abort() : json(history);}
       assert.equal(u.searchParams.get('action'),'activity'); activityReads++; since.push(u.searchParams.get('since'));
       return offline ? route.abort() : json(activity);
@@ -155,8 +161,12 @@ for (const width of [375,1440]) {
     assert.equal(await page.locator('.spot[data-state=built]').count(),0);
     await el('scrub').focus(); await page.keyboard.press('ArrowRight');
     assert.equal(await el('scrub').inputValue(),'1');
-    await seek(3); await checkState('k004','historical');
-    await seek(4); await checkState('k004','empty');
+    const lastStep = Number(await el('scrub').getAttribute('max'));
+    assert.equal(lastStep, base.props.length, 'Only the three retained props have replay steps.');
+    for (let position = 0; position <= lastStep; position++) {
+      await seek(position);
+      await checkState('k004', position === lastStep ? 'open' : 'empty');
+    }
     await el('speed').selectOption('16'); await el('play').click();
     await page.waitForFunction(()=>document.querySelector('#play').textContent==='Play again');
     assert.equal(await el('replay-count').innerText(),base.props.length+' pieces');

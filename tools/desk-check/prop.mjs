@@ -10,6 +10,9 @@ import { CELL_CM, MAX_BYTES, MAX_SHAPES, PALETTE, SLOT_COUNT, SLOT_ID, TRIANGLES
 import { decodeUtf8, finish, safeText, summary } from './lib/common.mjs';
 import { parseStrictJson } from './lib/strict-json.mjs';
 
+import studyMasks from './study-masks.json' with { type: 'json' };
+import { hasShowcaseProfile } from './showcase-profile.mjs';
+
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const STAGE = 'prop';
 const COLORS = new Set(Object.values(PALETTE));
@@ -113,7 +116,7 @@ const rules = [
 ];
 
 function validQuality(quality) {
-  return object(quality) && rules.every(([key, , max]) => integer(quality[key], 1, max));
+  return object(quality) && [undefined, 'shaped', 'tools', 'print'].includes(quality.profile) && rules.every(([key, , max]) => integer(quality[key], 1, max));
 }
 
 function separated(values, gap) {
@@ -197,6 +200,15 @@ function voxelDistance(a, rotations) {
   }
   return distance;
 }
+
+// Four rotations of the submitted model are compared to the published study's
+// original orientation. Store the three 16-cubed occupancy grids once (512 bytes each).
+const publishedStudies = Object.entries(studyMasks).map(([id, encoded]) => {
+  const bytes = Buffer.from(encoded, 'base64');
+  const cells = new Set();
+  for (let i = 0; i < 4096; i++) if (bytes[i >> 3] & (1 << (i % 8))) cells.add(i);
+  return { id, cells };
+});
 
 export function checkProp(text, { expectedId, spec, existing } = {}) {
   if (typeof text !== 'string') return reject('submission must be UTF-8 JSON text');
@@ -294,6 +306,11 @@ export function checkProp(text, { expectedId, spec, existing } = {}) {
     for (const [key, label] of rules.slice(0, -1)) {
       if (measures[key] < spec.quality[key]) return reject(`${measures[key]} ${label}; this slot needs at least ${spec.quality[key]}`);
     }
+    if (spec.quality.profile && !hasShowcaseProfile(primitives, spec.quality.profile)) {
+      return reject(spec.quality.profile === 'tools'
+        ? 'build two visible handled tools, one with an exposed shaped profile and one with a box head; see docs/QUALITY.md'
+        : 'build a raised detail with an exposed shaped profile; see docs/QUALITY.md');
+    }
   }
   return { ok: true, errors: [], prop, fingerprint, stats: { shapes: primitives.length, triangles, height, footprint: spec.footprint } };
 }
@@ -350,7 +367,13 @@ function legacyMatch(text, id, legacy) {
 // Only immutable historical bytes skip the new floor, never validity or exact duplicate checks.
 export function checkPublishedProp(text, { expectedId, spec, root = ROOT, legacy = loadLegacy(root) }) {
   const historical = legacyMatch(text, expectedId, legacy);
-  return checkProp(text, { expectedId, spec: historical ? { ...spec, quality: undefined } : spec });
+  if (historical) return checkProp(text, { expectedId, spec: { ...spec, quality: undefined } });
+  // These exact exhibits retain every part of the floor under which they were admitted.
+  // Their original peer-distance requirements still apply to every later neighbour.
+  if (spec.quality?.previous_digest && createHash('sha256').update(text).digest('hex') === spec.quality.previous_digest) {
+    return checkProp(text, { expectedId, spec: { ...spec, quality: { ...spec.quality, profile: undefined } } });
+  }
+  return checkProp(text, { expectedId, spec });
 }
 
 function loadPeers(root, directory, skipId, legacy) {
@@ -390,20 +413,28 @@ export function checkSlot(text, id, { root = ROOT, directory = join(root, 'props
     const spec = loadSpec(root, id);
     const legacy = loadLegacy(root);
     const historical = published && legacyMatch(text, id, legacy);
-    const result = historical ? checkPublishedProp(text, { expectedId: id, spec, root, legacy }) :
+    const result = published ? checkPublishedProp(text, { expectedId: id, spec, root, legacy }) :
       checkProp(text, { expectedId: id, spec });
     if (!result.ok) return result;
     const { existing, peers } = loadPeers(root, directory, id, legacy);
     const duplicate = existing.get(result.fingerprint);
     if (duplicate) return reject(`this prop has the same shapes as props/${duplicate}; design a new prop`);
-    if (!peers.length) return result;
-    const [candidate] = voxels(result.prop.primitives);
+    const rotations = voxels(result.prop.primitives);
+    const [candidate] = rotations;
     for (const peer of peers) {
       const required = Math.max(historical ? 0 : spec.quality.min_distance, peer.distance);
       if (!required) continue;
       const distance = voxelDistance(candidate, voxels(peer.parts));
       if (distance < required) {
         return reject(`voxel distance to props/${peer.name} is ${distance.toFixed(2)}%; this slot needs at least ${required}%`);
+      }
+    }
+    if (!published) {
+      for (const study of publishedStudies) {
+        const distance = voxelDistance(study.cells, rotations);
+        if (distance < spec.quality.min_distance) {
+          return reject(`voxel distance to published ${study.id} construction study is ${distance.toFixed(2)}%; this slot needs at least ${spec.quality.min_distance}%`);
+        }
       }
     }
     return result;

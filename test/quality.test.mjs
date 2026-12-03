@@ -8,9 +8,9 @@ import { checkProp, checkSlot, loadSpec, qualityMetrics, ROOT } from '../tools/d
 
 const fixture = (id, name) => readFileSync(new URL('./fixtures/quality/' + id + '-' + name + '.json', import.meta.url), 'utf8');
 for (const [id, tier] of [['k004', 'starter'], ['k014', 'standard'], ['k024', 'showcase']]) {
-  test(tier + ' witness passes and abbreviated assembly fails', () => {
-    const directory = join(ROOT, 'test/fixtures/founding');
-    const judge = name => checkSlot(fixture(id, name), id, { directory });
+  test(tier + ' worked study passes construction and abbreviated assembly fails', () => {
+    const spec = loadSpec(ROOT, id);
+    const judge = name => checkProp(fixture(id, name), { expectedId: id, spec });
     assert.ok(judge('pass').ok, judge('pass').errors[0]);
     assert.match(judge('lazy').errors[0], /substantial parts.*at least/);
   });
